@@ -210,6 +210,35 @@
   .reset-row { display: flex; justify-content: flex-end; margin-top: 8px; }
   .reset-btn { background: none; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; font-size: 12px; color: var(--muted); min-height: 36px; cursor: pointer; }
   footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
+
+  /* Realtime sync pill + live extras (notice / dinner / twin problems) */
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 800; line-height: 1.35; padding: 4px 10px;
+    border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+  }
+  .sync-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: 0 0 7px; }
+  .sync-pill[data-state="live"] { background: #E4F2E8; color: #2F6B4A; border-color: #C6E3D0; }
+  .sync-pill[data-state="live"] .dot { background: #3B9A68; }
+  .sync-pill[data-state="connecting"] { background: #FFF4CC; color: #7A5A00; border-color: #EBD794; }
+  .sync-pill[data-state="connecting"] .dot { animation: syncBlink 1.1s ease-in-out infinite; }
+  .sync-pill[data-state="offline"] { background: #F1ECE5; color: #786C61; border-color: #E2D8CC; }
+  @keyframes syncBlink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+  .note-card { background: var(--butter); border: 1px solid #EBD794; color: var(--butter-ink); border-radius: 16px; padding: 11px 14px; font-size: 13.5px; font-weight: 800; margin-bottom: 12px; }
+  .dinner-card { background: var(--coral); border: 1px solid #F3CBC0; border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+  .dinner-title { font-size: 12px; font-weight: 800; color: var(--coral-ink); margin-bottom: 3px; }
+  .dinner-q { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .dinner-a { margin-top: 6px; display: inline-block; background: #fff; border: 1px dashed #E9A678; border-radius: 10px; padding: 4px 10px; font-size: 13.5px; font-weight: 800; color: var(--coral-ink); }
+  .dinner-note { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .twin-item { background: #FCF9F5; border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px; margin-bottom: 8px; }
+  .twin-num { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 3px; }
+  .twin-q { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.5; }
+  .twin-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .twin-hint { margin-top: 7px; font-size: 12.5px; font-weight: 700; color: var(--peach-ink); }
+  .twin-ans { margin-top: 8px; font-size: 13px; }
+  .twin-ans summary { cursor: pointer; font-weight: 800; color: var(--sky-ink); }
+  .twin-ans div { margin-top: 5px; background: var(--mint); border: 1px solid #C6E8D8; border-radius: 10px; padding: 8px 10px; }
   /* Web-only notice toast (for buttons that only work inside the Pickle app) */
   .web-toast {
     position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
@@ -222,7 +251,7 @@
   .web-toast.on { opacity: 1; transform: translate(-50%, 0); }
   @media print {
     body { background: #fff; padding: 0; }
-    .web-toast, .date-nav, .tabs, .btn-row, .quiz-toggle, .v-play, .v-chk, .reset-row, footer { display: none !important; }
+    .web-toast, .date-nav, .tabs, .btn-row, .quiz-toggle, .v-play, .v-chk, .reset-row, footer, .sync-pill, .note-card, .dinner-card { display: none !important; }
     .panel.active { display: block !important; }
     .card, .v-card { box-shadow: none; break-inside: avoid; border-color: #ddd; }
     .v-ko.hidden { color: #222 !important; background: none !important; }
@@ -241,7 +270,10 @@
       </div>
       <button type="button" class="date-btn" id="next-day" aria-label="다음 날짜">›</button>
     </div>
-    <h1>다혜의 하루</h1>
+    <div class="hero-top">
+      <h1>다혜의 하루</h1>
+      <span class="sync-pill" id="sync-pill" data-state="connecting" role="status" aria-live="polite" title="실시간 연결을 준비하고 있어요"><span class="dot"></span><span id="sync-text">연결 중…</span></span>
+    </div>
     <div class="quote">“시계는 살 수 있지만, 시간은 살 수 없다.”</div>
     <div class="progress-wrap">
       <div class="progress-label">
@@ -263,6 +295,7 @@
 
   <!-- TAB 1: ROUTINE -->
   <section class="panel active" id="panel-routine">
+    <div id="day-extras" style="display:none;"></div>
     <div class="card" data-group="morning">
       <div class="card-head">
         <h2 class="card-title">아침 준비</h2>
@@ -369,7 +402,7 @@
     <div class="card" id="speak-detail-box"></div>
   </section>
 
-  <footer>다혜의 하루 올인원 · 날짜별 자동 저장 (루틴 · 뉴스 · 단어장 · 쌍둥이 · 영어)</footer>
+  <footer>다혜의 하루 올인원 · 실시간 자동 저장 (루틴 · 뉴스 · 단어장 · 쌍둥이 · 영어)</footer>
 </main>
 
 <script>
@@ -455,7 +488,7 @@
   ];
 
   const daysKo = ['일','월','화','수','목','금','토'];
-  let curDate = new Date(2026, 11, 23); // 2026-12-23
+  let curDate = new Date(); // 오늘 날짜로 시작 (‹ › 화살표로 날짜 이동)
   let quizMode = false;
 
   const fmt = (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -470,11 +503,79 @@
     sg.appendChild(el);
   }
 
+  function getDayInfo(ymd) {
+    const base = DAYS_DATA[ymd];
+    const over = REMOTE.content && REMOTE.content[ymd];
+    if (!base && !over) return null;
+    const info = Object.assign({}, base || {});
+    if (over && typeof over === 'object' && !Array.isArray(over)) {
+      Object.keys(over).forEach(function (k) {
+        if (over[k] !== null && over[k] !== undefined) info[k] = over[k];
+      });
+    }
+    return info;
+  }
+
+  function renderExtras(ymd, info) {
+    const host = document.getElementById('day-extras');
+    if (!host) return;
+    let html = '';
+    const meta = REMOTE.meta || {};
+    const notice = meta.notice || meta.memo || meta.dinnerTomorrow;
+    if (notice && (!meta.date || meta.date === ymd)) {
+      html += '<div class="note-card">📌 ' + notice + '</div>';
+    }
+    const dinner = info && info.dinner;
+    if (dinner) {
+      if (typeof dinner === 'string') {
+        html += '<div class="dinner-card"><div class="dinner-title">🍽️ 오늘의 저녁 메뉴</div><div class="dinner-q">' + dinner + '</div></div>';
+      } else if (typeof dinner === 'object') {
+        const q = dinner.question || dinner.q || '오늘 저녁에 뭐 먹고 싶어?';
+        const a = dinner.answer || dinner.menu || dinner.a || '';
+        const note = dinner.note || dinner.memo || '';
+        html += '<div class="dinner-card"><div class="dinner-title">🍽️ ' + (dinner.title || '오늘의 저녁 메뉴') + '</div>' +
+          '<div class="dinner-q">' + q + '</div>' +
+          (a ? '<div class="dinner-a">' + a + '</div>' : '') +
+          (note ? '<div class="dinner-note">' + note + '</div>' : '') + '</div>';
+      }
+    }
+    host.innerHTML = html;
+    host.style.display = html ? 'block' : 'none';
+  }
+
+  function renderTwin(ymd, info) {
+    const host = document.getElementById('twin-body');
+    const list = info && Array.isArray(info.twin) ? info.twin : [];
+    if (!list.length) {
+      host.innerHTML = '<div class="empty-state">' + fmtDot(curDate) + '에 등록된 틀린 문제가 아직 없어요.<br>아래 버튼으로 틀린 문제 사진을 보내면 같은 유형 쌍둥이 문제를 여기 날짜별로 채워 드릴게요!</div>';
+      return;
+    }
+    host.innerHTML = list.map(function (it, i) {
+      if (typeof it === 'string') it = { q: it };
+      if (!it || typeof it !== 'object') return '';
+      const q = it.q || it.question || it.text || '';
+      const title = it.title || it.k || ('문제 ' + (i + 1));
+      const choices = Array.isArray(it.choices) ? it.choices : (Array.isArray(it.options) ? it.options : []);
+      const parts = [];
+      [it.answer, it.a, it.explain, it.solution].forEach(function (v) {
+        if (v && parts.indexOf(v) === -1) parts.push(v);
+      });
+      return '<div class="twin-item">' +
+        '<div class="twin-num">' + title + '</div>' +
+        '<div class="twin-q">' + q + '</div>' +
+        (choices.length ? '<div class="twin-choices">' + choices.map(function (c) { return '<span class="badge sky">' + c + '</span>'; }).join(' ') + '</div>' : '') +
+        (it.hint ? '<div class="twin-hint">💡 ' + it.hint + '</div>' : '') +
+        (parts.length ? '<details class="twin-ans"><summary>정답·풀이 보기</summary><div>' + parts.join('<br>') + '</div></details>' : '') +
+        '</div>';
+    }).join('');
+  }
+
   function renderDate() {
     const ymd = fmt(curDate);
+    const todayYmd = fmt(new Date());
     document.getElementById('date-main').textContent = fmtDot(curDate);
-    const info = DAYS_DATA[ymd];
-    document.getElementById('date-sub').textContent = info ? info.sub : '기록 대기 중인 날짜';
+    const info = getDayInfo(ymd);
+    document.getElementById('date-sub').textContent = info ? (info.sub || '오늘의 기록') : (ymd === todayYmd ? '오늘 · 아침 준비 중' : '기록 대기 중인 날짜');
 
     // Routine checkboxes (per-date localStorage)
     const items = Array.from(document.querySelectorAll('.check-item'));
@@ -496,58 +597,71 @@
     document.getElementById('cnt-evening').textContent = grp.evening[0] + ' / ' + grp.evening[1];
     document.getElementById('cnt-bedtime').textContent = grp.bedtime[0] + ' / ' + grp.bedtime[1];
 
+    // Notice (meta) + today's dinner card
+    renderExtras(ymd, info);
+
     // News tab
     const nm = document.getElementById('news-morning-box');
     const na = document.getElementById('news-articles-box');
     if (info) {
+      const memos = info.memo ? (Array.isArray(info.memo) ? info.memo : [String(info.memo)]) : [];
       nm.innerHTML =
         '<div class="card-head"><h2 class="card-title">아침 모닝콜 · 신문 토론</h2><span class="badge peach">논술 워밍업</span></div>' +
         '<div class="talk-box">' +
-        '<div><strong>날씨:</strong> ' + info.weather + '</div>' +
-        '<div><strong>사자성어:</strong> ' + info.idiom + '</div>' +
-        '<div><strong>속담:</strong> ' + info.proverb + '</div>' +
-        '<div><strong>미니 논술 질문:</strong> ' + info.essayQ + '</div>' +
-        '<div><strong>응원:</strong> ' + info.cheer + '</div>' +
+        '<div><strong>날씨:</strong> ' + (info.weather || '-') + '</div>' +
+        memos.map(m => '<div><strong>오늘의 메모:</strong> ' + m + '</div>').join('') +
+        '<div><strong>사자성어:</strong> ' + (info.idiom || '-') + '</div>' +
+        '<div><strong>속담:</strong> ' + (info.proverb || '-') + '</div>' +
+        '<div><strong>미니 논술 질문:</strong> ' + (info.essayQ || '-') + '</div>' +
+        '<div><strong>응원:</strong> ' + (info.cheer || '-') + '</div>' +
         '</div>' +
-        '<div class="btn-row"><a class="btn primary" href="#" role="button" data-prompt="다혜의 아침 신문 제8호 인쇄용 PDF 파일 여기 채팅으로 바로 보내줘." data-web-note="pdf-news">📄 A4 PDF 파일 받기</a></div>';
+        '<div class="btn-row"><a class="btn primary" href="#" role="button" data-prompt="다혜의 아침 신문 인쇄용 PDF 파일 여기 채팅으로 바로 보내줘." data-web-note="pdf-news">📄 A4 PDF 파일 받기</a></div>';
 
-      na.innerHTML =
-        '<div class="card-head"><h2 class="card-title">오늘의 쉬운 한장뉴스</h2><span class="badge sky">제8호 · 그림판</span></div>' +
-        info.articles.map(a =>
-          '<div class="article"><div class="article-row">' +
-          '<div class="article-art">' + (a.svg || '') + '</div>' +
-          '<div class="article-body"><div class="kicker">' + a.k + '</div><h3>' + a.t + '</h3><p>' + a.b + '</p></div>' +
-          '</div></div>'
-        ).join('') +
-        '<div class="article"><div class="kicker">쉬운 국어사전 콕콕</div><div class="dict-grid">' +
-        info.dict.map(w => '<div class="dict-item"><strong>' + w[0] + '</strong> · ' + w[1] + '</div>').join('') +
-        '</div></div>';
+      const arts = Array.isArray(info.articles) ? info.articles : [];
+      const dict = Array.isArray(info.dict) ? info.dict : [];
+      const issue = info.issue || (DAYS_DATA[ymd] ? '제8호 · 그림판' : '오늘의 신문');
+      if (arts.length || dict.length) {
+        na.innerHTML =
+          '<div class="card-head"><h2 class="card-title">오늘의 쉬운 한장뉴스</h2><span class="badge sky">' + issue + '</span></div>' +
+          arts.map(a =>
+            '<div class="article"><div class="article-row">' +
+            '<div class="article-art">' + (a.svg || '') + '</div>' +
+            '<div class="article-body"><div class="kicker">' + (a.k || '') + '</div><h3>' + (a.t || '') + '</h3><p>' + (a.b || '') + '</p></div>' +
+            '</div></div>'
+          ).join('') +
+          (dict.length ? '<div class="article"><div class="kicker">쉬운 국어사전 콕콕</div><div class="dict-grid">' +
+            dict.map(w => '<div class="dict-item"><strong>' + w[0] + '</strong> · ' + w[1] + '</div>').join('') +
+            '</div></div>' : '');
+        na.style.display = 'block';
+      } else {
+        na.innerHTML = '';
+        na.style.display = 'none';
+      }
     } else {
       nm.innerHTML = '<div class="empty-state">이 날짜(' + fmtDot(curDate) + ')의 뉴스·모닝콜은 아직 발행 전이에요!<br>평일 아침 8시(뉴스)·7시 40분(모닝콜)에 자동으로 채워집니다.</div>';
       na.innerHTML = '';
       na.style.display = 'none';
     }
-    na.style.display = info ? 'block' : 'none';
 
     // Twin tab
-    document.getElementById('twin-body').innerHTML =
-      '<div class="empty-state">' + fmtDot(curDate) + '에 등록된 틀린 문제가 아직 없어요.<br>아래 버튼으로 틀린 문제 사진을 보내면 같은 유형 쌍둥이 문제를 여기 날짜별로 채워 드릴게요!</div>';
+    renderTwin(ymd, info);
 
     // Speak tab
     const sb = document.getElementById('speak-detail-box');
     if (info && info.speak) {
       const s = info.speak;
+      const good = Array.isArray(s.good) ? s.good : [];
+      const fix = Array.isArray(s.fix) ? s.fix : [];
+      const words = Array.isArray(s.words) ? s.words : [];
       sb.innerHTML =
-        '<div class="card-head"><h2 class="card-title">' + s.title + '</h2><span class="badge lav">' + s.time + '</span></div>' +
-        '<div class="sub-head">잘한 표현</div>' +
-        s.good.map(g => '<div class="expr-item"><strong>' + g[0] + '</strong>' + g[1] + '</div>').join('') +
-        '<div class="sub-head">다듬을 포인트</div>' +
-        s.fix.map(f => '<div class="fix-item"><div class="bef">' + f[0] + '</div><div class="aft">' + f[1] + '</div><div>' + f[2] + '</div></div>').join('') +
-        '<div class="sub-head">오늘 단어 체크 (한국말 → 영어)</div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">' +
-        s.words.map(w => '<span class="badge ' + (w[2]==='ok'?'mint':(w[2]==='hint'?'butter':'coral')) + '">' + w[0] + ' · ' + w[1] + '</span>').join('') +
-        '</div>' +
-        '<div class="talk-box" style="margin-top:12px;"><div><strong>동동의 한마디:</strong> ' + s.note + '</div></div>';
+        '<div class="card-head"><h2 class="card-title">' + (s.title || '10분 영어 기록') + '</h2><span class="badge lav">' + (s.time || '') + '</span></div>' +
+        (good.length ? '<div class="sub-head">잘한 표현</div>' + good.map(g => '<div class="expr-item"><strong>' + g[0] + '</strong>' + (g[1] || '') + '</div>').join('') : '') +
+        (fix.length ? '<div class="sub-head">다듬을 포인트</div>' + fix.map(f => '<div class="fix-item"><div class="bef">' + f[0] + '</div><div class="aft">' + f[1] + '</div><div>' + (f[2] || '') + '</div></div>').join('') : '') +
+        (words.length ? '<div class="sub-head">오늘 단어 체크 (한국말 → 영어)</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">' +
+          words.map(w => '<span class="badge ' + (w[2]==='ok'?'mint':(w[2]==='hint'?'butter':'coral')) + '">' + w[0] + ' · ' + (w[1] || '') + '</span>').join('') +
+          '</div>' : '') +
+        (s.note ? '<div class="talk-box" style="margin-top:12px;"><div><strong>동동의 한마디:</strong> ' + s.note + '</div></div>' : '');
     } else {
       sb.innerHTML = '<div class="empty-state">이 날짜에는 영어 스피킹 수업 기록이 없어요.<br>수·금 22:00 / 일 10:00 (12/25 금 오전 11:00 특별 시간)</div>';
     }
@@ -593,7 +707,9 @@
       });
       card.querySelector('.v-chk').addEventListener('click', (e) => {
         e.stopPropagation();
-        localStorage.setItem(lk, learned ? '0' : '1');
+        const next = localStorage.getItem(lk) !== '1';
+        localStorage.setItem(lk, next ? '1' : '0');
+        pushWrite('vocab', lk, next);
         renderVocab();
       });
       card.addEventListener('click', () => {
@@ -609,14 +725,21 @@
   document.querySelectorAll('.check-item').forEach(el => {
     el.addEventListener('click', () => {
       const k = 'dahye_day_' + fmt(curDate) + '_' + el.dataset.key;
-      localStorage.setItem(k, localStorage.getItem(k) === '1' ? '0' : '1');
+      const next = localStorage.getItem(k) !== '1';
+      localStorage.setItem(k, next ? '1' : '0');
+      pushWrite('checks', k, next);
       renderDate();
     });
   });
   document.getElementById('reset-today').addEventListener('click', () => {
+    const dateStr = fmt(curDate);
+    const body = {};
     document.querySelectorAll('.check-item').forEach(el => {
-      localStorage.removeItem('dahye_day_' + fmt(curDate) + '_' + el.dataset.key);
+      const k = 'dahye_day_' + dateStr + '_' + el.dataset.key;
+      localStorage.setItem(k, '0');
+      body[k] = false;
     });
+    pushBatch('checks', body);
     renderDate();
   });
   document.getElementById('prev-day').addEventListener('click', () => { curDate.setDate(curDate.getDate() - 1); renderDate(); });
@@ -634,8 +757,381 @@
     });
   });
 
+  /* ================= Real-time sync (Firebase Realtime Database REST + EventSource) =================
+     - localStorage stays the instant local cache & offline fallback.
+     - Writes:  PATCH https://dahye-day-default-rtdb.firebaseio.com/dahye-day/v1/<checks|vocab>.json
+     - Reads:   EventSource stream on .../dahye-day/v1.json (put / patch / keep-alive / cancel)
+     - content: .../dahye-day/v1/content/<YYYY-MM-DD>.json overrides / extends DAYS_DATA live.
+     - meta:    .../dahye-day/v1/meta.json  (notice / memo / dinnerTomorrow ...)
+  =============================================================================== */
+  const FB_BASE = 'https://dahye-day-default-rtdb.firebaseio.com/dahye-day/v1';
+  const LS_OUTBOX = 'dahye_sync_outbox';
+  const REMOTE = { checks: {}, vocab: {}, content: {}, meta: {} };
+
+  const SYNC = {
+    es: null,
+    live: false,
+    mode: 'none',          // 'sse' | 'poll' | 'none'
+    pending: {},           // localStorage key -> { value, at }  (our write in flight)
+    outbox: [],
+    seeded: false,
+    lastEventAt: 0,
+    nextSseAt: 0,
+    pollTimer: null
+  };
+
+  function loadOutbox() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(LS_OUTBOX) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (e) {
+        return e && (e.node === 'checks' || e.node === 'vocab') && typeof e.key === 'string';
+      }) : [];
+    } catch (e) { return []; }
+  }
+  function saveOutbox() {
+    try { localStorage.setItem(LS_OUTBOX, JSON.stringify(SYNC.outbox)); } catch (e) {}
+  }
+  function queueOutbox(node, key, value) {
+    for (let i = 0; i < SYNC.outbox.length; i++) {
+      if (SYNC.outbox[i].node === node && SYNC.outbox[i].key === key) {
+        SYNC.outbox[i].value = !!value;
+        SYNC.outbox[i].at = Date.now();
+        saveOutbox();
+        return;
+      }
+    }
+    SYNC.outbox.push({ node: node, key: key, value: !!value, at: Date.now() });
+    saveOutbox();
+  }
+  function outboxFor(key) {
+    for (let i = 0; i < SYNC.outbox.length; i++) {
+      if (SYNC.outbox[i].key === key) return SYNC.outbox[i];
+    }
+    return null;
+  }
+  SYNC.outbox = loadOutbox();
+
+  function setSyncState(state, mode) {
+    const pill = document.getElementById('sync-pill');
+    const label = document.getElementById('sync-text');
+    if (!pill || !label) return;
+    pill.setAttribute('data-state', state);
+    if (state === 'live') {
+      label.textContent = (mode === 'poll') ? '연결됨' : '실시간 연결됨';
+      pill.title = '다혜·엄마 기기와 실시간으로 이어져 있어요';
+    } else if (state === 'connecting') {
+      label.textContent = '연결 중…';
+      pill.title = '실시간 연결을 준비하고 있어요';
+    } else {
+      label.textContent = '오프라인 저장';
+      pill.title = '지금은 이 기기에만 저장되고, 연결되면 자동으로 맞춰져요';
+    }
+  }
+
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+
+  function resetRemote(data) {
+    const d = isObj(data) ? data : {};
+    REMOTE.checks = isObj(d.checks) ? d.checks : {};
+    REMOTE.vocab = isObj(d.vocab) ? d.vocab : {};
+    REMOTE.content = isObj(d.content) ? d.content : {};
+    REMOTE.meta = isObj(d.meta) ? d.meta : {};
+  }
+  function getAt(segs) {
+    let cur = REMOTE;
+    for (let i = 0; i < segs.length; i++) {
+      if (!isObj(cur)) return undefined;
+      cur = cur[segs[i]];
+    }
+    return cur;
+  }
+  function setAt(segs, data) {
+    if (!segs.length) { resetRemote(data); return; }
+    const node = segs[0];
+    if (node !== 'checks' && node !== 'vocab' && node !== 'content' && node !== 'meta') return;
+    if (segs.length === 1) {
+      REMOTE[node] = isObj(data) ? data : {};
+      return;
+    }
+    let cur = REMOTE;
+    for (let i = 0; i < segs.length - 1; i++) {
+      if (!isObj(cur[segs[i]])) {
+        if (data === null || data === undefined) return;
+        cur[segs[i]] = {};
+      }
+      cur = cur[segs[i]];
+    }
+    const last = segs[segs.length - 1];
+    if (data === null || data === undefined) delete cur[last];
+    else cur[last] = data;
+  }
+  function patchAt(segs, data) {
+    if (!isObj(data)) return;
+    if (!segs.length) {
+      Object.keys(data).forEach(function (k) { setAt([k], data[k]); });
+      return;
+    }
+    const cur = getAt(segs);
+    const target = isObj(cur) ? cur : {};
+    Object.keys(data).forEach(function (k) {
+      if (data[k] === null || data[k] === undefined) delete target[k];
+      else target[k] = data[k];
+    });
+    if (target !== cur) setAt(segs, target);
+  }
+
+  function applyEvent(kind, raw) {
+    let msg;
+    try { msg = JSON.parse(raw); } catch (e) { return; }
+    if (!msg) return;
+    const segs = String(msg.path || '/').split('/').filter(Boolean);
+    if (kind === 'put') setAt(segs, msg.data === undefined ? null : msg.data);
+    else if (kind === 'patch') patchAt(segs, msg.data);
+    reconcileFromRemote();
+  }
+
+  function reconcileFromRemote() {
+    const now = Date.now();
+    ['checks', 'vocab'].forEach(function (node) {
+      const map = isObj(REMOTE[node]) ? REMOTE[node] : {};
+      Object.keys(map).forEach(function (k) {
+        if (outboxFor(k)) return;                        // local edit not sent yet — keep local value
+        const v = map[k] === true || map[k] === 1 || map[k] === '1';
+        const pend = SYNC.pending[k];
+        if (pend) {
+          if (pend.value === v) delete SYNC.pending[k];   // our own write echoed back
+          else if (now - pend.at < 3500) return;          // stale echo while our write is in flight
+          else delete SYNC.pending[k];                    // remote value won
+        }
+        const want = v ? '1' : '0';
+        if (localStorage.getItem(k) !== want) localStorage.setItem(k, want);
+      });
+    });
+    renderDate();
+    renderVocab();
+  }
+
+  function sendPatch(node, body) {
+    const keys = Object.keys(body);
+    const now = Date.now();
+    keys.forEach(function (k) { SYNC.pending[k] = { value: !!body[k], at: now }; });
+    return fetch(FB_BASE + '/' + node + '.json', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Firebase HTTP ' + res.status);
+      return res;
+    }).catch(function (err) {
+      keys.forEach(function (k) { queueOutbox(node, k, body[k]); });
+      throw err;
+    });
+  }
+
+  function reflectWriteFailure() {
+    closeSSE();
+    SYNC.live = false;
+    SYNC.mode = 'poll';
+    SYNC.nextSseAt = Date.now() + 2000;
+    setSyncState('connecting');
+    startPolling();
+  }
+
+  function pushBatch(node, body) {
+    const keys = Object.keys(body);
+    if (!keys.length) return;
+    if (SYNC.live) {
+      sendPatch(node, body).catch(reflectWriteFailure);
+    } else {
+      const now = Date.now();
+      keys.forEach(function (k) {
+        SYNC.pending[k] = { value: !!body[k], at: now };
+        queueOutbox(node, k, body[k]);
+      });
+    }
+  }
+  function pushWrite(node, key, value) {
+    const body = {};
+    body[key] = !!value;
+    pushBatch(node, body);
+  }
+
+  async function flushOutbox() {
+    if (!SYNC.live || !SYNC.outbox.length) return;
+    const entries = SYNC.outbox.slice();
+    const groups = {};
+    entries.forEach(function (e) { (groups[e.node] = groups[e.node] || []).push(e); });
+    const nodes = Object.keys(groups);
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const body = {};
+      groups[node].forEach(function (e) { body[e.key] = !!e.value; });
+      try {
+        await sendPatch(node, body);
+        SYNC.outbox = SYNC.outbox.filter(function (e) { return entries.indexOf(e) === -1; });
+        saveOutbox();
+      } catch (err) {
+        return; // connection trouble — keep the rest queued for the next try
+      }
+    }
+  }
+
+  function seedLocalIfNeeded() {
+    if (SYNC.seeded) return;
+    SYNC.seeded = true;
+    const bodies = { checks: {}, vocab: {} };
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        const node = k.indexOf('dahye_day_') === 0 ? 'checks' : (k.indexOf('dahye_vocab_') === 0 ? 'vocab' : null);
+        if (!node) continue;
+        if (localStorage.getItem(k) !== '1') continue;           // only push completed items
+        if (REMOTE[node] && Object.prototype.hasOwnProperty.call(REMOTE[node], k)) continue;
+        if (outboxFor(k) || SYNC.pending[k]) continue;
+        bodies[node][k] = true;
+      }
+    } catch (e) { return; }
+    ['checks', 'vocab'].forEach(function (node) {
+      if (!Object.keys(bodies[node]).length) return;
+      if (SYNC.live) sendPatch(node, bodies[node]).catch(function () {});
+      else Object.keys(bodies[node]).forEach(function (k) { queueOutbox(node, k, true); });
+    });
+  }
+
+  function closeSSE() {
+    if (SYNC.es) {
+      try { SYNC.es.close(); } catch (e) {}
+      SYNC.es = null;
+    }
+  }
+
+  function onStreamData(kind, raw) {
+    const firstLive = !(SYNC.live && SYNC.mode === 'sse');
+    SYNC.live = true;
+    SYNC.mode = 'sse';
+    SYNC.lastEventAt = Date.now();
+    stopPolling();
+    setSyncState('live', 'sse');
+    applyEvent(kind, raw);
+    if (firstLive) {
+      flushOutbox();
+      seedLocalIfNeeded();
+    }
+  }
+
+  function connectSSE() {
+    if (SYNC.es) return;
+    if (navigator.onLine === false) { markOffline(); return; }
+    if (typeof EventSource === 'undefined') { startPolling(); return; }
+    let es;
+    try { es = new EventSource(FB_BASE + '.json'); } catch (e) { startPolling(); return; }
+    SYNC.es = es;
+    es.addEventListener('put', function (e) { if (SYNC.es === es) onStreamData('put', e.data); });
+    es.addEventListener('patch', function (e) { if (SYNC.es === es) onStreamData('patch', e.data); });
+    es.addEventListener('keep-alive', function () { if (SYNC.es === es) SYNC.lastEventAt = Date.now(); });
+    es.addEventListener('cancel', function () {
+      if (SYNC.es !== es) return;
+      // Rules may have closed access (e.g. test-mode expiry). Keep local saves working.
+      closeSSE();
+      SYNC.live = false;
+      SYNC.mode = 'poll';
+      SYNC.nextSseAt = Date.now() + 60000;
+      markOffline();
+      startPolling();
+    });
+    es.onerror = function () {
+      if (SYNC.es !== es) return;
+      SYNC.live = false;
+      SYNC.mode = 'poll';
+      if (es.readyState === 2) {
+        closeSSE();
+        SYNC.nextSseAt = Date.now() + 15000;
+      }
+      if (navigator.onLine === false) {
+        markOffline();
+      } else {
+        setSyncState('connecting');
+        startPolling(); // browser keeps retrying EventSource; poll meanwhile so data stays fresh
+      }
+    };
+  }
+
+  function markOffline() {
+    SYNC.live = false;
+    setSyncState('offline');
+  }
+
+  function stopPolling() {
+    if (SYNC.pollTimer) { clearInterval(SYNC.pollTimer); SYNC.pollTimer = null; }
+  }
+
+  async function pollOnce() {
+    try {
+      const res = await fetch(FB_BASE + '.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Firebase HTTP ' + res.status);
+      const data = await res.json();
+      const firstLive = !SYNC.live;
+      if (SYNC.mode !== 'sse') {
+        SYNC.live = true;
+        SYNC.mode = 'poll';
+        SYNC.lastEventAt = Date.now();
+        setSyncState('live', 'poll');
+      }
+      resetRemote(data);
+      reconcileFromRemote();
+      flushOutbox();
+      if (firstLive) seedLocalIfNeeded();
+      if (!SYNC.es && Date.now() >= SYNC.nextSseAt) connectSSE();
+    } catch (e) {
+      if (SYNC.mode !== 'sse') {
+        SYNC.live = false;
+        setSyncState('offline');
+      }
+    }
+  }
+
+  function startPolling() {
+    if (SYNC.pollTimer) return;
+    pollOnce();
+    SYNC.pollTimer = setInterval(pollOnce, 15000);
+  }
+
+  function startWatchdog() {
+    setInterval(function () {
+      if (SYNC.mode === 'sse' && SYNC.live && Date.now() - SYNC.lastEventAt > 100000) {
+        // silent mobile-network drop — reopen the stream
+        closeSSE();
+        SYNC.live = false;
+        SYNC.mode = 'poll';
+        SYNC.nextSseAt = Date.now() + 2000;
+        setSyncState('connecting');
+        startPolling();
+      } else if (SYNC.mode !== 'sse' && !SYNC.es && Date.now() >= SYNC.nextSseAt && navigator.onLine !== false) {
+        connectSSE();
+      }
+    }, 15000);
+  }
+
+  window.addEventListener('online', function () {
+    SYNC.nextSseAt = 0;
+    connectSSE();
+    startPolling();
+  });
+  window.addEventListener('offline', function () {
+    closeSSE();
+    stopPolling();
+    SYNC.live = false;
+    SYNC.mode = 'poll';
+    SYNC.nextSseAt = 0;
+    markOffline();
+  });
+
   renderDate();
   renderVocab();
+  setSyncState('connecting');
+  connectSSE();
+  startWatchdog();
 })();
 </script>
 <div class="web-toast" id="web-toast" role="status" aria-live="polite"></div>
