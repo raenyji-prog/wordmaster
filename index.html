@@ -33,6 +33,8 @@
   }
   .badge small { font-size: 11px; letter-spacing: .08em; opacity: .9; }
   .badge b { font-size: 28px; line-height: 1.05; }
+  .badge.day { background: #F2A65A; }
+  .badge.day b { font-size: 26px; }
   .txt strong { display: block; font-size: 19px; line-height: 1.15; }
   .txt span { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; color: #566883; }
   footer { margin-top: 16px; text-align: center; font-size: 12.5px; color: #566883; }
@@ -41,7 +43,14 @@
 <body>
 <main>
   <h1>Word Master 단어장</h1>
-  <p class="sub">중등 고난도 · 발음 듣기 단어 카드</p>
+  <p class="sub">오늘의 루틴 · 뉴스 · 단어장 · 영어</p>
+  <a class="day" href="dahye-day/">
+    <span class="badge day" aria-hidden="true"><small>매일</small><b>☀</b></span>
+    <span class="txt">
+      <strong>다혜의 하루</strong>
+      <span>오늘 루틴 · 뉴스 · 단어장 · 쌍둥이 · 영어</span>
+    </span>
+  </a>
   <a class="day" href="day02/">
     <span class="badge" aria-hidden="true"><small>DAY</small><b>02</b></span>
     <span class="txt">
@@ -49,7 +58,7 @@
       <span>0026–0050 · 25 words</span>
     </span>
   </a>
-  <footer>DAY 02 단어장을 열었어요. 카드를 누르면 발음이 나옵니다.</footer>
+  <footer>다혜의 하루는 하루 전체 메뉴, DAY 02는 단어 카드 발음 연습이에요.</footer>
 </main>
 </body>
 </html>

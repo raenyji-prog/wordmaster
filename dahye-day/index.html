@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF6F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="다혜의 하루">
+<title>다혜의 하루</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF6F0;
+    --paper: #FFFFFF;
+    --ink: #2B241E;
+    --muted: #786C61;
+    --line: #ECE2D6;
+    --peach: #FFE8D6; --peach-ink: #8E4A16;
+    --lav: #EEE8FA;   --lav-ink: #543D85;
+    --mint: #E2F4EC;  --mint-ink: #1C6649;
+    --sky: #E3F0FC;   --sky-ink: #1D5A92;
+    --butter: #FFF4CC;--butter-ink: #7A5A00;
+    --coral: #FDE7E1; --coral-ink: #A63B24;
+    --accent: #E07A5F;
+    --shadow: 0 2px 10px rgba(43,36,30,.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5;
+    padding: 14px 13px calc(36px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+
+  /* Hero + Date Switcher */
+  .hero {
+    background: linear-gradient(135deg, #FFFDF9 0%, #FFF1E4 100%);
+    border: 1px solid var(--line); border-radius: 22px;
+    padding: 18px 16px 16px; box-shadow: var(--shadow); margin-bottom: 12px;
+  }
+  .date-nav {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    padding: 5px; margin-bottom: 12px;
+  }
+  .date-btn {
+    min-width: 44px; min-height: 38px; border-radius: 10px;
+    border: none; background: #F5EFE7; color: var(--ink);
+    font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .date-btn:active { transform: scale(.96); }
+  .date-label { text-align: center; font-weight: 800; font-size: 15px; color: var(--ink); }
+  .date-label small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  h1 { font-family: Jua, Pretendard, sans-serif; font-size: 27px; font-weight: 400; color: var(--ink); }
+  .quote {
+    margin-top: 6px; font-family: Gaegu, Pretendard, cursive; font-size: 18px;
+    color: var(--peach-ink); background: rgba(255,255,255,.78);
+    display: inline-block; padding: 3px 11px; border-radius: 10px; border: 1px dashed #EACAB0;
+  }
+  .progress-wrap { margin-top: 12px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+  .progress-bar { height: 9px; background: #EFE6DA; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #F2A65A, #E07A5F); width: 0%; border-radius: 999px; transition: width .25s ease; }
+
+  /* Main All-in-One Tabs */
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; margin-bottom: 10px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto; font-family: Pretendard, sans-serif;
+    font-size: 13.5px; font-weight: 800; padding: 10px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+    min-height: 44px; cursor: pointer; white-space: nowrap;
+  }
+  .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 20px;
+    padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .card-title { font-family: Jua, Pretendard, sans-serif; font-size: 20px; font-weight: 400; color: var(--ink); }
+  .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+  .badge.peach { background: var(--peach); color: var(--peach-ink); }
+  .badge.lav { background: var(--lav); color: var(--lav-ink); }
+  .badge.mint { background: var(--mint); color: var(--mint-ink); }
+  .badge.sky { background: var(--sky); color: var(--sky-ink); }
+  .badge.butter { background: var(--butter); color: var(--butter-ink); }
+  .badge.coral { background: var(--coral); color: var(--coral-ink); }
+
+  /* Checklist */
+  .sub-head { font-size: 12.5px; font-weight: 800; color: var(--muted); margin: 12px 0 6px; padding-left: 2px; }
+  .sub-head:first-of-type { margin-top: 2px; }
+  .check-list { display: grid; gap: 7px; }
+  .check-item {
+    display: flex; align-items: center; gap: 11px; padding: 11px 12px;
+    border-radius: 14px; background: #FCF9F5; border: 1px solid var(--line);
+    min-height: 46px; cursor: pointer; user-select: none;
+  }
+  .check-item:active { transform: scale(.99); }
+  .check-item.done { background: var(--mint); border-color: #BFE5D4; }
+  .box {
+    width: 23px; height: 23px; border-radius: 7px; border: 2px solid #C8BEB2; background: #fff;
+    display: flex; align-items: center; justify-content: center; flex: 0 0 23px;
+    color: #fff; font-size: 13px; font-weight: 900;
+  }
+  .check-item.done .box { background: #2D936C; border-color: #2D936C; }
+  .check-text { font-size: 14.5px; font-weight: 600; flex: 1; }
+  .check-item.done .check-text { text-decoration: line-through; color: var(--mint-ink); }
+  .tag-add { font-size: 11px; font-weight: 700; color: var(--peach-ink); background: var(--peach); padding: 2px 7px; border-radius: 999px; }
+
+  /* News */
+  .talk-box {
+    background: #FFF9F2; border: 1px solid #F0E1D0; border-radius: 14px;
+    padding: 12px 13px; font-size: 13.5px; display: grid; gap: 7px;
+  }
+  .talk-box strong { color: var(--peach-ink); }
+  .article { border-top: 1px dashed var(--line); padding-top: 11px; margin-top: 11px; }
+  .article:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .kicker { font-size: 11.5px; font-weight: 800; color: var(--sky-ink); margin-bottom: 3px; }
+  .article h3 { font-size: 15.5px; font-weight: 800; margin-bottom: 5px; line-height: 1.35; }
+  .article p { font-size: 13.5px; color: #433931; line-height: 1.55; margin-bottom: 4px; }
+  .article-row { display: flex; gap: 11px; align-items: flex-start; }
+  .article-art { width: 62px; height: 62px; flex: 0 0 62px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+  .article-art svg { width: 100%; height: 100%; display: block; }
+  .article-body { flex: 1; min-width: 0; }
+  .dict-grid { display: grid; gap: 6px; margin-top: 6px; }
+  .dict-item { background: #F7F3ED; border-radius: 11px; padding: 9px 11px; font-size: 13px; }
+  .dict-item strong { color: var(--ink); }
+
+  /* Vocab */
+  .quiz-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--butter); color: var(--butter-ink); border: 1px solid #EBD794;
+    padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+    min-height: 38px; cursor: pointer;
+  }
+  .vocab-list { display: grid; gap: 8px; }
+  .v-card {
+    background: #FCF9F5; border: 1px solid var(--line); border-radius: 15px;
+    padding: 12px 13px; cursor: pointer; transition: background .15s;
+  }
+  .v-card.learned { background: var(--mint); border-color: #BFE5D4; }
+  .v-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+  .v-num { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+  .v-word { font-size: 19px; font-weight: 800; color: var(--ink); }
+  .v-syll { font-size: 12.5px; color: var(--sky-ink); font-weight: 700; margin: 2px 0; }
+  .v-ko { font-size: 14px; font-weight: 700; color: #3C322A; margin-top: 4px; }
+  .v-ko.hidden {
+    background: #EFE7DB; color: transparent; border-radius: 8px;
+    padding: 2px 8px; display: inline-block; user-select: none;
+  }
+  .v-ko.hidden::after { content: "탭해서 뜻 보기"; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .v-chk {
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    border-radius: 999px; font-size: 11.5px; font-weight: 800; padding: 4px 10px;
+    min-height: 30px; cursor: pointer;
+  }
+  .v-card.learned .v-chk { background: #2D936C; color: #fff; border-color: #2D936C; }
+  .v-main { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+  .v-art { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 14px; overflow: hidden; }
+  .v-art svg { width: 100%; height: 100%; display: block; }
+  .v-info { flex: 1; min-width: 0; }
+  .v-word-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .v-play {
+    border: 1px solid #C8DDF5; background: var(--sky); color: var(--sky-ink);
+    border-radius: 999px; font-size: 13px; font-weight: 800;
+    padding: 6px 12px; min-height: 36px; min-width: 68px; cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .v-play:active { transform: scale(.95); }
+  .v-play.playing { background: var(--sky-ink); color: #fff; }
+
+  /* Speaking */
+  .stamps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin: 8px 0 4px; }
+  .stamp {
+    aspect-ratio: 1 / 1; border-radius: 14px; border: 1.5px dashed #D7CBBF;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #FCF9F5; color: var(--muted); font-size: 11px; font-weight: 700;
+  }
+  .stamp.done { background: var(--peach); border: 1.5px solid #E9A678; color: var(--peach-ink); }
+  .stamp .sn { font-size: 16px; font-weight: 900; line-height: 1.1; }
+  .expr-item { background: var(--mint); border: 1px solid #C6E8D8; border-radius: 12px; padding: 10px 12px; margin-bottom: 7px; font-size: 13.5px; }
+  .expr-item strong { display: block; color: var(--mint-ink); margin-bottom: 2px; }
+  .fix-item { background: var(--coral); border: 1px solid #F3CBC0; border-radius: 12px; padding: 10px 12px; margin-bottom: 7px; font-size: 13px; }
+  .fix-item .bef { text-decoration: line-through; color: #8B574A; }
+  .fix-item .aft { font-weight: 800; color: var(--coral-ink); margin: 2px 0; }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 140px; display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+    text-decoration: none; font-weight: 800; font-size: 14px; padding: 11px 13px;
+    border-radius: 14px; min-height: 46px; border: none; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.soft { background: #F4EDE4; color: var(--ink); border: 1px solid var(--line); }
+  .empty-state {
+    background: #FCF9F5; border: 1px dashed #DACFC2; border-radius: 14px;
+    padding: 18px 14px; text-align: center; font-size: 13.5px; color: var(--muted);
+  }
+  .reset-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .reset-btn { background: none; border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; font-size: 12px; color: var(--muted); min-height: 36px; cursor: pointer; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
+  /* Web-only notice toast (for buttons that only work inside the Pickle app) */
+  .web-toast {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px); width: max-content; max-width: min(92vw, 520px);
+    background: rgba(43,36,30,.94); color: #fff; font-size: 13.5px; font-weight: 700;
+    line-height: 1.45; padding: 12px 16px; border-radius: 14px; text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18); opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease; z-index: 100;
+  }
+  .web-toast.on { opacity: 1; transform: translate(-50%, 0); }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .web-toast, .date-nav, .tabs, .btn-row, .quiz-toggle, .v-play, .v-chk, .reset-row, footer { display: none !important; }
+    .panel.active { display: block !important; }
+    .card, .v-card { box-shadow: none; break-inside: avoid; border-color: #ddd; }
+    .v-ko.hidden { color: #222 !important; background: none !important; }
+    .v-ko.hidden::after { content: "" !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="date-nav">
+      <button type="button" class="date-btn" id="prev-day" aria-label="이전 날짜">‹</button>
+      <div class="date-label">
+        <span id="date-main">2026.12.23 (수)</span>
+        <small id="date-sub">오늘 · 제8호 뉴스 · 1회차 영어</small>
+      </div>
+      <button type="button" class="date-btn" id="next-day" aria-label="다음 날짜">›</button>
+    </div>
+    <h1>다혜의 하루</h1>
+    <div class="quote">“시계는 살 수 있지만, 시간은 살 수 없다.”</div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="prog-title">오늘 루틴 달성률</span>
+        <span id="prog-text">0 / 19 (0%)</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+  </section>
+
+  <!-- 5 Embedded Tabs: Everything in ONE app! -->
+  <nav class="tabs" role="tablist" aria-label="다혜의 하루 메뉴">
+    <button class="tab-btn active" type="button" data-tab="routine">✅ 오늘 루틴</button>
+    <button class="tab-btn" type="button" data-tab="news">📰 뉴스·모닝콜</button>
+    <button class="tab-btn" type="button" data-tab="vocab">📚 단어장 (12)</button>
+    <button class="tab-btn" type="button" data-tab="twin">✏️ 쌍둥이 문제</button>
+    <button class="tab-btn" type="button" data-tab="speak">📞 10분 영어</button>
+  </nav>
+
+  <!-- TAB 1: ROUTINE -->
+  <section class="panel active" id="panel-routine">
+    <div class="card" data-group="morning">
+      <div class="card-head">
+        <h2 class="card-title">아침 준비</h2>
+        <span class="badge peach" id="cnt-morning">0 / 5</span>
+      </div>
+      <div class="check-list">
+        <div class="check-item" data-key="m_dress"><span class="box"></span><span class="check-text">옷 입기</span><span class="tag-add">추가</span></div>
+        <div class="check-item" data-key="m_wash"><span class="box"></span><span class="check-text">비누로 세수하기</span></div>
+        <div class="check-item" data-key="m_teeth"><span class="box"></span><span class="check-text">거울 보면서 양치하기</span></div>
+        <div class="check-item" data-key="m_skin"><span class="box"></span><span class="check-text">스킨과 로션 바르기 + 선크림</span><span class="tag-add">+선크림</span></div>
+        <div class="check-item" data-key="m_hair"><span class="box"></span><span class="check-text">머리 빗기</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-group="evening">
+      <div class="card-head">
+        <h2 class="card-title">저녁 샤워와 마무리</h2>
+        <span class="badge lav" id="cnt-evening">0 / 7</span>
+      </div>
+      <div class="check-list">
+        <div class="check-item" data-key="e_comb"><span class="box"></span><span class="check-text">샤워할 때 빗으로 머리 20번 빗기</span></div>
+        <div class="check-item" data-key="e_wash"><span class="box"></span><span class="check-text">세수하기</span></div>
+        <div class="check-item" data-key="e_body"><span class="box"></span><span class="check-text">겨드랑이, 발가락 사이, 엉덩이 깨끗이 씻기</span></div>
+        <div class="check-item" data-key="e_skin"><span class="box"></span><span class="check-text">스킨과 로션 바르기</span></div>
+        <div class="check-item" data-key="e_essence"><span class="box"></span><span class="check-text">헤어에센스 바르기</span></div>
+        <div class="check-item" data-key="e_dry"><span class="box"></span><span class="check-text">머리 말리기</span></div>
+        <div class="check-item" data-key="e_laundry"><span class="box"></span><span class="check-text">입었던 옷 세탁기에 넣기</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-group="bedtime">
+      <div class="card-head">
+        <h2 class="card-title">자기 전 10분</h2>
+        <span class="badge sky" id="cnt-bedtime">0 / 7</span>
+      </div>
+      <div class="sub-head">가방 싸고 아빠랑 같이 확인하기</div>
+      <div class="check-list">
+        <div class="check-item" data-key="b_spoon"><span class="box"></span><span class="check-text">깨끗한 수저 넣기</span></div>
+        <div class="check-item" data-key="b_pouch"><span class="box"></span><span class="check-text">생리 파우치 확인하기</span></div>
+        <div class="check-item" data-key="b_books"><span class="box"></span><span class="check-text">내일 필요한 책 · 숙제 · 준비물 넣기</span></div>
+        <div class="check-item" data-key="b_bagtrash"><span class="box"></span><span class="check-text">가방 속 쓰레기 버리기</span></div>
+      </div>
+      <div class="sub-head">내 방 정리하기</div>
+      <div class="check-list">
+        <div class="check-item" data-key="b_bed"><span class="box"></span><span class="check-text">침대 정리하기</span></div>
+        <div class="check-item" data-key="b_dishes"><span class="box"></span><span class="check-text">먹고 난 그릇과 컵 내놓기</span></div>
+        <div class="check-item" data-key="b_roomtrash"><span class="box"></span><span class="check-text">쓰레기 버리고 방 정리하기</span></div>
+      </div>
+      <div class="reset-row">
+        <button type="button" class="reset-btn" id="reset-today">이 날짜 체크 초기화</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: NEWS & MORNING CALL -->
+  <section class="panel" id="panel-news">
+    <div class="card" id="news-morning-box"></div>
+    <div class="card" id="news-articles-box"></div>
+  </section>
+
+  <!-- TAB 3: VOCAB (Embedded Word Master DAY 02) -->
+  <section class="panel" id="panel-vocab">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Word Master DAY 02</h2>
+        <button type="button" class="quiz-toggle" id="quiz-btn">🙈 뜻 가리기 퀴즈 OFF</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+        <strong id="vocab-prog">0 / 12 외웠어요</strong> · 카드를 눌러 뜻을 확인하고 오른쪽 버튼으로 체크하세요!
+      </p>
+      <div class="vocab-list" id="vocab-list"></div>
+      <div class="btn-row">
+        <button type="button" class="btn soft" onclick="window.print()">🖨️ 단어장 인쇄</button>
+        <a class="btn primary" href="#" role="button" data-prompt="Word Master DAY 02 단어장 A4 인쇄용 PDF 파일 보내줘." data-web-note="pdf-vocab">📄 PDF 파일 받기</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TWIN PROBLEMS -->
+  <section class="panel" id="panel-twin">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">숙제 쌍둥이 문제</h2>
+        <span class="badge mint">오답 복습장</span>
+      </div>
+      <div id="twin-body"></div>
+      <div class="btn-row">
+        <a class="btn primary" href="#" role="button" data-prompt="다혜가 숙제에서 틀린 문제 사진 보낼게. 같은 유형 쌍둥이 문제로 만들어서 다혜의 하루 앱에 날짜별로 넣어 줘!" data-web-note="twin-send">📷 틀린 문제 보내기</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: 10-MIN ENGLISH SPEAKING -->
+  <section class="panel" id="panel-speak">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">10회 챌린지 도장판</h2>
+        <span class="badge peach">1 / 10 완료</span>
+      </div>
+      <div class="stamps" id="stamps-grid"></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:8px;">다음 수업: <strong>12/25(금) 오전 11:00</strong> (크리스마스 특별 시간) · 이후 수·금 22:00 / 일 10:00</p>
+    </div>
+
+    <div class="card" id="speak-detail-box"></div>
+  </section>
+
+  <footer>다혜의 하루 올인원 · 날짜별 자동 저장 (루틴 · 뉴스 · 단어장 · 쌍둥이 · 영어)</footer>
+</main>
+
+<script>
+(function(){
+  const DAYS_DATA = {
+    "2026-12-23": {
+      sub: "오늘 · 제8호 뉴스 · 1회차 영어",
+      weather: "서울 1~8℃ · 가끔 이슬비 · 미세먼지 보통",
+      idiom: "금상첨화(錦上添花) — 비단 위에 꽃을 더하듯, 좋은 일 위에 또 좋은 일이 더해짐",
+      proverb: "웃는 얼굴에 침 못 뱉는다 — 웃으며 대하는 사람에게는 누구도 화를 내지 못함",
+      essayQ: "내일이 크리스마스 이브! 가족이나 친구에게 칭찬을 '보너스'처럼 덧붙여 주면 어떤 일이 생길까요?",
+      cheer: "다혜야, 수요일 아침 신문 제8호야! 내일이 크리스마스 이브라 더 설레지? 우산 챙기고 오늘도 따뜻하게 보내!🎄",
+      articles: [
+        {
+          k:"세계 · 옛날 학교 이야기",
+          t:"2,400년 전 '세계 첫 대학' 땅속에서 반짝이는 꽃 그림 발견!",
+          b:"옛날 그리스의 유명한 선생님 아리스토텔레스가 공부방을 운영하던 곳에서, 작은 조약돌을 이어 붙여 만든 아주 큰 바닥 그림(교실 2개 크기!)이 나왔어요. 가운데엔 하얀 꽃, 구석엔 금빛 요정 그림이 그대로 남아 있대요!",
+          svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#EAF4FC"/><rect x="10" y="38" width="44" height="16" rx="4" fill="#E6C9A8"/><circle cx="32" cy="24" r="8" fill="#FFD166"/><circle cx="24" cy="20" r="5" fill="#fff"/><circle cx="40" cy="20" r="5" fill="#fff"/><circle cx="24" cy="28" r="5" fill="#fff"/><circle cx="40" cy="28" r="5" fill="#fff"/><circle cx="32" cy="24" r="4" fill="#F4A261"/><path d="M18 46h28" stroke="#B08968" stroke-width="2" stroke-dasharray="3 3"/></svg>'
+        },
+        {
+          k:"경제 · 쉽게 알기",
+          t:"한국 반도체는 진짜 인기 짱! 그런데 주가는 왜 잠깐 내려갔을까?",
+          b:"반도체는 스마트폰·컴퓨터의 '두뇌' 같은 작은 칩이에요. 이번 달 우리나라가 반도체를 외국에 역대 최고로 많이 팔았는데, 미국이 '다른 나라에 팔 때 조심해!' 하는 새 규칙을 만들어서 사람들이 잠깐 걱정했대요.",
+          svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#FFF6DE"/><rect x="20" y="20" width="24" height="24" rx="5" fill="#3A6EA5"/><rect x="26" y="26" width="12" height="12" rx="2" fill="#9FD3FF"/><path d="M26 14v6M32 14v6M38 14v6M26 44v6M32 44v6M38 44v6M14 26h6M14 32h6M14 38h6M44 26h6M44 32h6M44 38h6" stroke="#3A6EA5" stroke-width="2.5" stroke-linecap="round"/></svg>'
+        },
+        {
+          k:"우주 · 신기한 발견",
+          t:"우주가 준 크리스마스 선물! 130억 살 할아버지 별을 찾았어요",
+          b:"과학자들이 우주에서 130억 살이 넘은 아주 오래된 별을 발견했어요! 우주에서 제일 먼저 태어났던 '첫 번째 별'이 팡! 터진 뒤 남은 가루로 태어난 손자 별일지도 모른대요.",
+          svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1F2A44"/><circle cx="16" cy="18" r="2" fill="#FFE8A3"/><circle cx="48" cy="14" r="2.5" fill="#FFE8A3"/><circle cx="50" cy="46" r="2" fill="#9FD3FF"/><path d="M32 14l4.5 11.5L48 30l-11.5 4.5L32 46l-4.5-11.5L16 30l11.5-4.5z" fill="#FFD166"/><circle cx="32" cy="30" r="4" fill="#FFF8DC"/></svg>'
+        },
+        {
+          k:"역사 · 우리 나라 보물",
+          t:"1,000년 전 옛날 절 '옥천사' 땅속에서 물고기·앵무새 그릇이 쏙!",
+          b:"경남 창녕의 오래된 절 터에서 고려·조선 시대 건물 흔적과 함께 물고기뼈 무늬 기와, 앵무새가 그려진 예쁜 청자 조각이 처음 나왔어요! 옛날 사람들도 귀여운 무늬를 좋아했나 봐요.",
+          svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#E8F5EE"/><path d="M12 28c10-6 30-6 40 0l-4 5H16l-4-5z" fill="#4A7C59"/><rect x="20" y="33" width="24" height="17" fill="#F2E2CE"/><path d="M28 50V40h8v10" fill="#A0704E"/><path d="M18 22l14-8 14 8" stroke="#355E43" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        }
+      ],
+      dict: [
+        ["조약돌 모자이크", "작은 알록달록 돌을 퍼즐처럼 이어 붙여 만든 바닥 그림"],
+        ["반도체", "스마트폰·컴퓨터가 똑똑하게 생각하게 해 주는 작은 칩"],
+        ["초신성 폭발", "커다란 별이 마지막에 불꽃놀이처럼 팡! 터지는 현상"],
+        ["청자", "옛날 고려 사람들이 만든 은은한 초록빛 도자기"]
+      ],
+      speak: {
+        title: "1회차 본 수업 · 2026.12.23(수) 22:02",
+        time: "5분 2초 (금요일엔 10분 꽉 채우기!)",
+        good: [
+          ["“It was fun.”", "오늘 하루 어땠냐는 질문에 바로 자연스럽게 대답했어요!"],
+          ["“My favorite subject is art because it is fun when I draw it.”", "Why 질문에 because까지 붙인 완벽한 풀센텐스 👏"],
+          ["“First I went to the store, and I went to the academy.”", "과거형 went 힌트를 듣고 바로 고쳐 말했어요!"]
+        ],
+        fix: [
+          ["First I go to store, and I go academy.", "→ First I went to the store, and I went to the academy.", "오늘 한 일은 과거형 went + 장소 앞 the 챙기기!"],
+          ["a bubble / delicious (발음 헷갈림)", "→ capable / diligent", "다음 수업에 ca-pa-ble / dil-i-gent 천천히 다시!"]
+        ],
+        words: [
+          ["0030 capable", "다음 복습", "retry"],
+          ["0031 attractive", "힌트 OK", "hint"],
+          ["0032 passive", "완벽 통과", "ok"],
+          ["0033 diligent", "다음 복습", "retry"],
+          ["0029 typical (복습)", "힌트 후 통과", "hint"]
+        ],
+        note: "다혜야, 오늘 passive 한 번에 맞히고 미술 좋아하는 이유를 끝까지 영어로 말한 게 최고였어! 금요일엔 capable·diligent 가볍게 다시 보자 💛"
+      }
+    }
+  };
+
+  const VOCAB_SVGS = {"0026": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"손거울에 비친 웃는 얼굴\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#EFE9FF\"/> <ellipse cx=\"80\" cy=\"145\" rx=\"38\" ry=\"5.5\" fill=\"#CDBFF2\"/> <path d=\"M80 112v24M58 139h44\" stroke=\"#27324B\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/> <g stroke=\"#27324B\" stroke-width=\"4\" stroke-linejoin=\"round\">   <ellipse cx=\"80\" cy=\"68\" rx=\"47\" ry=\"55\" fill=\"#FFB3D1\"/>   <ellipse cx=\"80\" cy=\"68\" rx=\"38\" ry=\"46\" fill=\"#D7F0FF\" stroke=\"#FFFFFF\" stroke-width=\"3\"/>   <circle cx=\"80\" cy=\"66\" r=\"23\" fill=\"#FFE2C8\" stroke-width=\"3\"/>   <path d=\"M56 59c5-17 42-19 48 0-7-7-15-9-24-9-9 0-17 2-24 9z\" fill=\"#5B4CC4\" stroke-width=\"3\"/>   <circle cx=\"72\" cy=\"68\" r=\"2.5\" fill=\"#27324B\" stroke=\"none\"/>   <circle cx=\"88\" cy=\"68\" r=\"2.5\" fill=\"#27324B\" stroke=\"none\"/>   <path d=\"M73 78c4 4 10 4 14 0\" fill=\"none\" stroke-width=\"3\"/> </g> <circle cx=\"64\" cy=\"77\" r=\"4\" fill=\"#FF9EBB\" opacity=\".7\"/> <circle cx=\"96\" cy=\"77\" r=\"4\" fill=\"#FF9EBB\" opacity=\".7\"/> <path d=\"M121 28l3 8 8 3-8 3-3 8-3-8-8-3 8-3z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/> <path d=\"M39 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> <path d=\"M103 96c6 2 10 6 12 12\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".85\"/> </svg>", "0027": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"가슴에 별이 담긴 하트와 여러 개성 아이콘을 가진 사람\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#E9F7FF\"/> <circle cx=\"80\" cy=\"84\" r=\"58\" fill=\"#CDE9FF\" opacity=\".75\"/> <path d=\"M44 139c4-25 19-35 36-35s32 10 36 35z\" fill=\"#62B6FF\" stroke=\"#27324B\" stroke-width=\"4\" stroke-linejoin=\"round\"/> <circle cx=\"80\" cy=\"66\" r=\"29\" fill=\"#FFE2C8\" stroke=\"#27324B\" stroke-width=\"4\"/> <path d=\"M52 60c2-21 25-28 41-21 9 4 15 12 16 22-8-8-18-11-29-11-10 0-20 3-28 10z\" fill=\"#5B4CC4\" stroke=\"#27324B\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/> <circle cx=\"71\" cy=\"68\" r=\"2.6\" fill=\"#27324B\"/> <circle cx=\"89\" cy=\"68\" r=\"2.6\" fill=\"#27324B\"/> <path d=\"M72 78c5 5 11 5 16 0\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"3.4\" stroke-linecap=\"round\"/> <circle cx=\"62\" cy=\"77\" r=\"4.5\" fill=\"#FF9EBB\" opacity=\".75\"/> <circle cx=\"98\" cy=\"77\" r=\"4.5\" fill=\"#FF9EBB\" opacity=\".75\"/> <path d=\"M80 125c-19-12-21-25-13-31 6-4 12-1 13 4 1-5 7-8 13-4 8 6 6 19-13 31z\" fill=\"#FF6B6B\" stroke=\"#27324B\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/> <path d=\"M80 101l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z\" fill=\"#FFD166\"/> <circle cx=\"32\" cy=\"45\" r=\"14\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"3\"/> <path d=\"M27 45c0-4 5-6 8-2 3-4 8-2 8 2 0 5-8 9-8 9s-8-4-8-9z\" fill=\"#FF6B6B\" transform=\"translate(-3 -1)\"/> <circle cx=\"128\" cy=\"39\" r=\"14\" fill=\"#B9A7FF\" stroke=\"#27324B\" stroke-width=\"3\"/> <path d=\"M128 32v10M124 37l-3-3M132 37l3-3\" stroke=\"#FFFFFF\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/> <circle cx=\"132\" cy=\"89\" r=\"12\" fill=\"#63D8B0\" stroke=\"#27324B\" stroke-width=\"3\"/> <path d=\"M132 82l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z\" fill=\"#FFFFFF\"/> </svg>", "0028": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"여성 기호와 남성 기호\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#FFF1E8\"/> <circle cx=\"49\" cy=\"80\" r=\"34\" fill=\"#FFB3D1\" stroke=\"#27324B\" stroke-width=\"4\"/> <circle cx=\"111\" cy=\"80\" r=\"34\" fill=\"#8FD0FF\" stroke=\"#27324B\" stroke-width=\"4\"/> <g fill=\"none\" stroke=\"#27324B\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">   <circle cx=\"49\" cy=\"73\" r=\"11\"/>   <path d=\"M49 84v20M41 94h16\"/>   <circle cx=\"110\" cy=\"84\" r=\"11\"/>   <path d=\"M118 76l11-11M120 65h9v9\"/> </g> <path d=\"M25 117l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> <path d=\"M134 27l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> </svg>", "0029": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"똑같이 생긴 집 세 채와 대표 체크 표시\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#EAF8F1\"/> <circle cx=\"80\" cy=\"86\" r=\"56\" fill=\"#D3F2E3\" opacity=\".7\"/> <g stroke=\"#27324B\" stroke-width=\"3.4\" stroke-linejoin=\"round\">   <rect x=\"14\" y=\"74\" width=\"36\" height=\"38\" rx=\"3\" fill=\"#FFFFFF\"/>   <path d=\"M10 76L32 49l22 27z\" fill=\"#FF8A7A\"/>   <rect x=\"27\" y=\"90\" width=\"10\" height=\"22\" rx=\"2\" fill=\"#62B6FF\"/>   <circle cx=\"22\" cy=\"85\" r=\"3.4\" fill=\"#FFD166\"/>    <rect x=\"62\" y=\"74\" width=\"36\" height=\"38\" rx=\"3\" fill=\"#FFFFFF\"/>   <path d=\"M58 76L80 49l22 27z\" fill=\"#FF8A7A\"/>   <rect x=\"75\" y=\"90\" width=\"10\" height=\"22\" rx=\"2\" fill=\"#62B6FF\"/>   <circle cx=\"70\" cy=\"85\" r=\"3.4\" fill=\"#FFD166\"/>    <rect x=\"110\" y=\"74\" width=\"36\" height=\"38\" rx=\"3\" fill=\"#FFFFFF\"/>   <path d=\"M106 76L128 49l22 27z\" fill=\"#FF8A7A\"/>   <rect x=\"123\" y=\"90\" width=\"10\" height=\"22\" rx=\"2\" fill=\"#62B6FF\"/>   <circle cx=\"118\" cy=\"85\" r=\"3.4\" fill=\"#FFD166\"/> </g> <circle cx=\"80\" cy=\"37\" r=\"15\" fill=\"#63D8B0\" stroke=\"#27324B\" stroke-width=\"3.4\"/> <path d=\"M73 37l5 5 10-11\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M28 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> </svg>", "0030": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"별이 새겨진 황금 트로피와 체크 표시\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#FFF7E0\"/> <circle cx=\"80\" cy=\"84\" r=\"56\" fill=\"#FFE9B0\" opacity=\".7\"/> <path d=\"M50 40C24 40 28 80 58 80\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"4.5\" stroke-linecap=\"round\"/> <path d=\"M110 40c26 0 22 40-8 40\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"4.5\" stroke-linecap=\"round\"/> <path d=\"M46 30h68l-5 42c-2 16-12 26-29 26S53 88 51 72z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"4\" stroke-linejoin=\"round\"/> <path d=\"M50 30h60\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".7\"/> <path d=\"M80 48l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/> <rect x=\"74\" y=\"97\" width=\"12\" height=\"16\" rx=\"2\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"3.5\"/> <path d=\"M56 139c0-10 2-16 8-16h32c6 0 8 6 8 16z\" fill=\"#2BBFBF\" stroke=\"#27324B\" stroke-width=\"4\" stroke-linejoin=\"round\"/> <circle cx=\"126\" cy=\"34\" r=\"14\" fill=\"#63D8B0\" stroke=\"#27324B\" stroke-width=\"3.2\"/> <path d=\"M120 34l4 4 8-9\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"3.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/> <path d=\"M22 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> </svg>", "0031": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"하트와 반짝임이 몰려드는 매력적인 웃는 얼굴\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#FFF0F5\"/> <circle cx=\"80\" cy=\"86\" r=\"56\" fill=\"#FFD6E7\" opacity=\".7\"/> <path d=\"M46 139c4-22 18-30 34-30s30 8 34 30z\" fill=\"#B7A6FF\" stroke=\"#27324B\" stroke-width=\"4\" stroke-linejoin=\"round\"/> <circle cx=\"80\" cy=\"68\" r=\"30\" fill=\"#FFE2C8\" stroke=\"#27324B\" stroke-width=\"4\"/> <path d=\"M49 64c2-23 27-31 45-21 8 4 13 11 15 20-8-7-17-8-28-8-11 0-22 3-32 9z\" fill=\"#4B3FBF\" stroke=\"#27324B\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/> <circle cx=\"70\" cy=\"69\" r=\"4.2\" fill=\"#27324B\"/> <circle cx=\"90\" cy=\"69\" r=\"4.2\" fill=\"#27324B\"/> <circle cx=\"68.5\" cy=\"67.5\" r=\"1.4\" fill=\"#FFFFFF\"/> <circle cx=\"88.5\" cy=\"67.5\" r=\"1.4\" fill=\"#FFFFFF\"/> <path d=\"M72 81c5 5 11 5 16 0\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"3.4\" stroke-linecap=\"round\"/> <circle cx=\"61\" cy=\"79\" r=\"4.5\" fill=\"#FF9EBB\" opacity=\".75\"/> <circle cx=\"99\" cy=\"79\" r=\"4.5\" fill=\"#FF9EBB\" opacity=\".75\"/> <g stroke=\"#27324B\" stroke-width=\"2.8\" stroke-linejoin=\"round\">   <path d=\"M31 49c-8-9-2-20 6-16 3-6 12-5 14 2 9-2 12 10 2 16-7 5-15 4-22-2z\" fill=\"#FF6B6B\" transform=\"rotate(-14 42 38)\"/>   <path d=\"M117 52c-7-8-2-18 5-15 3-6 11-4 13 2 8-2 11 9 2 15-6 4-14 3-20-2z\" fill=\"#FF9BC2\" transform=\"rotate(12 126 43)\"/>   <path d=\"M128 110c-7-8-2-18 5-15 3-6 11-4 13 2 8-2 11 9 2 15-6 4-14 3-20-2z\" fill=\"#FF6B6B\" transform=\"rotate(-8 137 101)\"/> </g> <path d=\"M26 82h-8M30 90l-7 4M126 78h8\" stroke=\"#FF7A6B\" stroke-width=\"3.5\" stroke-linecap=\"round\"/> <path d=\"M24 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> </svg>", "0032": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"팔짱을 끼고 얌전히 앉아 말줄임표 말풍선을 바라보는 사람\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#EEF1F7\"/> <ellipse cx=\"76\" cy=\"141\" rx=\"48\" ry=\"6\" fill=\"#D6DDEA\"/> <path d=\"M34 136c2-20 20-28 44-28s42 8 44 28z\" fill=\"#B8C4D9\" stroke=\"#27324B\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/> <path d=\"M58 84c11-7 25-7 36 0l8 34c-16 6-36 6-52 0z\" fill=\"#8FD0FF\" stroke=\"#27324B\" stroke-width=\"3.8\" stroke-linejoin=\"round\"/> <path d=\"M58 96c-8 9-8 20-2 28M94 96c8 9 8 20 2 28\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"3.8\" stroke-linecap=\"round\"/> <circle cx=\"62\" cy=\"121\" r=\"8\" fill=\"#FFE2C8\" stroke=\"#27324B\" stroke-width=\"3\"/> <circle cx=\"90\" cy=\"121\" r=\"8\" fill=\"#FFE2C8\" stroke=\"#27324B\" stroke-width=\"3\"/> <circle cx=\"76\" cy=\"60\" r=\"23\" fill=\"#FFE2C8\" stroke=\"#27324B\" stroke-width=\"4\"/> <path d=\"M53 56c3-16 21-21 34-15 7 3 11 9 12 16-7-5-15-7-23-7s-16 2-23 6z\" fill=\"#5B4CC4\" stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/> <path d=\"M69 59q3-3 6 0M83 59q3-3 6 0\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"2.8\" stroke-linecap=\"round\"/> <path d=\"M73 71h10\" stroke=\"#27324B\" stroke-width=\"3\" stroke-linecap=\"round\"/> <g stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linejoin=\"round\">   <path d=\"M98 20h46c8 0 12 5 12 12v8c0 7-4 12-12 12h-16l-8 9v-9h-22c-8 0-12-5-12-12v-8c0-7 4-12 12-12z\" fill=\"#FFFFFF\"/> </g> <circle cx=\"108\" cy=\"36\" r=\"3\" fill=\"#27324B\"/> <circle cx=\"121\" cy=\"36\" r=\"3\" fill=\"#27324B\"/> <circle cx=\"134\" cy=\"36\" r=\"3\" fill=\"#27324B\"/> <circle cx=\"28\" cy=\"36\" r=\"14\" fill=\"#D7DFEC\" stroke=\"#27324B\" stroke-width=\"3\"/> <path d=\"M24 30v12M32 30v12\" stroke=\"#27324B\" stroke-width=\"3.4\" stroke-linecap=\"round\"/> </svg>", "0033": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"연필을 열심히 든 부지런한 꿀벌\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#FFF8DF\"/> <path d=\"M18 70h16M12 84h18M18 98h14\" stroke=\"#F2B134\" stroke-width=\"4\" stroke-linecap=\"round\"/> <g stroke=\"#27324B\" stroke-width=\"3.6\" stroke-linejoin=\"round\">   <ellipse cx=\"74\" cy=\"58\" rx=\"15\" ry=\"19\" fill=\"#E8F7FF\" transform=\"rotate(-28 74 58)\"/>   <ellipse cx=\"94\" cy=\"57\" rx=\"13\" ry=\"17\" fill=\"#FFFFFF\" transform=\"rotate(22 94 57)\"/>   <ellipse cx=\"82\" cy=\"84\" rx=\"29\" ry=\"22\" fill=\"#FFD166\"/>   <path d=\"M73 70c-4 8-4 20 0 28\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"7\" stroke-linecap=\"round\"/>   <path d=\"M88 69c-4 9-4 21 0 30\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"7\" stroke-linecap=\"round\"/>   <path d=\"M54 85l-12-4 7 12z\" fill=\"#27324B\"/>   <circle cx=\"118\" cy=\"70\" r=\"16\" fill=\"#FFD166\"/>   <path d=\"M112 56l-5-11M124 55l5-11\" fill=\"none\" stroke-width=\"3.2\" stroke-linecap=\"round\"/>   <circle cx=\"107\" cy=\"45\" r=\"3.2\" fill=\"#27324B\" stroke=\"none\"/>   <circle cx=\"129\" cy=\"44\" r=\"3.2\" fill=\"#27324B\" stroke=\"none\"/> </g> <circle cx=\"122\" cy=\"67\" r=\"2.5\" fill=\"#27324B\"/> <path d=\"M119 77c4 3 8 3 12 0\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"3\" stroke-linecap=\"round\"/> <g stroke=\"#27324B\" stroke-width=\"3.4\" stroke-linejoin=\"round\">   <rect x=\"40\" y=\"116\" width=\"70\" height=\"13\" rx=\"4\" fill=\"#FF8A7A\" transform=\"rotate(-8 40 116)\"/>   <path d=\"M110 104l16 12-15 9z\" fill=\"#FFE2C8\" transform=\"rotate(-8 110 104)\"/>   <path d=\"M123 110l9 5-8 6z\" fill=\"#27324B\" transform=\"rotate(-8 110 104)\"/>   <rect x=\"32\" y=\"118\" width=\"11\" height=\"13\" rx=\"3\" fill=\"#FF9BC2\" transform=\"rotate(-8 32 118)\"/> </g> <path d=\"M84 120c2 9 8 14 16 17M92 114c2 6 6 10 12 12\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linecap=\"round\"/> <path d=\"M126 112l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#63D8B0\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> </svg>", "0034": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"팔짱을 끼고 발을 구르며 시계를 보는 조마조마한 아이\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#FFEFEB\"/> <circle cx=\"48\" cy=\"63\" r=\"32\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"4\"/> <path d=\"M48 39v7M48 80v7M24 63h7M65 63h7\" stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linecap=\"round\"/> <path d=\"M48 63V46\" stroke=\"#27324B\" stroke-width=\"4\" stroke-linecap=\"round\"/> <path d=\"M48 63l14 7\" stroke=\"#F0564A\" stroke-width=\"4\" stroke-linecap=\"round\"/> <circle cx=\"48\" cy=\"63\" r=\"3.4\" fill=\"#27324B\"/> <g stroke=\"#27324B\" stroke-width=\"3.6\" stroke-linejoin=\"round\">   <rect x=\"86\" y=\"84\" width=\"36\" height=\"37\" rx=\"11\" fill=\"#8FD0FF\"/>   <rect x=\"93\" y=\"120\" width=\"10\" height=\"19\" rx=\"4\" fill=\"#5B6B86\"/>   <rect x=\"106\" y=\"120\" width=\"10\" height=\"17\" rx=\"4\" fill=\"#5B6B86\" transform=\"rotate(-8 106 120)\"/>   <circle cx=\"104\" cy=\"62\" r=\"22\" fill=\"#FFE2C8\"/>   <path d=\"M82 59c2-15 17-22 30-17 9 3 14 10 14 19-7-5-14-7-22-7-8 0-15 1-22 5z\" fill=\"#A99BFF\"/> </g> <path d=\"M92 60l10 4M116 60l-9 4\" stroke=\"#27324B\" stroke-width=\"3.4\" stroke-linecap=\"round\"/> <circle cx=\"98\" cy=\"68\" r=\"2.6\" fill=\"#27324B\"/> <circle cx=\"111\" cy=\"68\" r=\"2.6\" fill=\"#27324B\"/> <path d=\"M100 77q5-4 10 0\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"3\" stroke-linecap=\"round\"/> <path d=\"M88 98h30M92 108h28\" stroke=\"#27324B\" stroke-width=\"4\" stroke-linecap=\"round\"/> <path d=\"M124 140q8 4 0 9M131 136q10 6 0 16\" fill=\"none\" stroke=\"#F0564A\" stroke-width=\"3.4\" stroke-linecap=\"round\"/> <circle cx=\"130\" cy=\"32\" r=\"13\" fill=\"#FF7A6B\" stroke=\"#27324B\" stroke-width=\"3\"/> <path d=\"M130 25v8M130 38v1.5\" stroke=\"#FFFFFF\" stroke-width=\"3.6\" stroke-linecap=\"round\"/> </svg>", "0035": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"정상에 별 깃발이 꽂힌 산을 향해 계단을 오르는 모습\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#EAF3FF\"/> <path d=\"M4 146L58 56l56 90z\" fill=\"#C7E3FF\" stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/> <path d=\"M58 146l49-71 49 71z\" fill=\"#8FCDF7\" stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/> <path d=\"M91 102l16-27 17 27-8-5-6 7-6-7z\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/> <path d=\"M104 78V34\" stroke=\"#27324B\" stroke-width=\"4\" stroke-linecap=\"round\"/> <path d=\"M105 36l33 9-33 11z\" fill=\"#FF7A6B\" stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/> <path d=\"M115 44l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFD166\"/> <g stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linejoin=\"round\">   <rect x=\"26\" y=\"126\" width=\"26\" height=\"20\" rx=\"3\" fill=\"#FFD166\"/>   <rect x=\"52\" y=\"112\" width=\"26\" height=\"34\" rx=\"3\" fill=\"#FFE08A\"/>   <rect x=\"78\" y=\"98\" width=\"26\" height=\"48\" rx=\"3\" fill=\"#FFD166\"/> </g> <path d=\"M108 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/> <circle cx=\"24\" cy=\"34\" r=\"14\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"3\"/> <path d=\"M24 24v10l6 4\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"3\" stroke-linecap=\"round\"/> </svg>", "0036": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"눈부시게 빛나는 커다란 다이아몬드\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#FFF8E1\"/> <g stroke=\"#FFC83D\" stroke-width=\"5\" stroke-linecap=\"round\">   <path d=\"M80 12v12M80 136v12M14 80h12M134 80h12M32 32l9 9M128 32l-9 9M32 128l9-9M128 128l-9-9\"/> </g> <g stroke=\"#27324B\" stroke-width=\"4\" stroke-linejoin=\"round\">   <polygon points=\"80,25 125,63 80,137 35,63\" fill=\"#9ADFFF\"/>   <polygon points=\"35,63 125,63 80,137\" fill=\"#62B6FF\"/>   <polygon points=\"80,25 103,63 80,80 57,63\" fill=\"#D6F4FF\"/>   <polygon points=\"80,25 125,63 103,63\" fill=\"#BDEAFF\"/>   <path d=\"M80 25v55M35 63l45 17 45-17M80 80v57\" fill=\"none\" stroke-width=\"2.8\"/> </g> <path d=\"M80 82l4 9 9 4-9 4-4 9-4-9-9-4 9-4z\" fill=\"#FFFFFF\"/> <path d=\"M123 25l2 6 6 2-6 2-2 6-2-6-6-2 6-2z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> <path d=\"M29 102l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> </svg>", "0037": "<svg class=\"art\" viewBox=\"0 0 160 160\" role=\"img\" aria-label=\"작은 왕관을 쓰고 물 위를 미끄러지는 우아한 백조\"><rect x=\"3\" y=\"3\" width=\"154\" height=\"154\" rx=\"40\" fill=\"#E8F6FF\"/> <path d=\"M6 122q18-9 36 0t36 0 36 0 36 0v30H6z\" fill=\"#62B6FF\" opacity=\".6\"/> <path d=\"M6 135q18-8 36 0t36 0 36 0 36 0v17H6z\" fill=\"#3B9AF0\" opacity=\".45\"/> <path d=\"M34 108c-2-15 16-26 38-22 14 3 23 11 31 16 8 5 15 6 22 2-4 12-17 18-32 18-29 0-54-2-59-14z\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"4\" stroke-linejoin=\"round\"/> <path d=\"M44 103c14-11 38-12 55 0\" fill=\"none\" stroke=\"#C7DDF2\" stroke-width=\"3.5\" stroke-linecap=\"round\"/> <path d=\"M96 102C96 82 113 72 105 50 C101 37 86 34 80 43\" fill=\"none\" stroke=\"#27324B\" stroke-width=\"16\" stroke-linecap=\"round\"/> <path d=\"M96 102C96 82 113 72 105 50 C101 37 86 34 80 43\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"8.5\" stroke-linecap=\"round\"/> <circle cx=\"79\" cy=\"42\" r=\"11\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"4\"/> <path d=\"M69 41L55 46l14 5z\" fill=\"#FF9D3C\" stroke=\"#27324B\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/> <circle cx=\"81\" cy=\"39\" r=\"2.3\" fill=\"#27324B\"/> <path d=\"M72 27l4-8 6 6 6-6 4 8z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/> <path d=\"M136 36l3 7 7 3-7 3-3 7-3-7-7-3 7-3z\" fill=\"#FFD166\" stroke=\"#27324B\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/> <path d=\"M24 56l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\" fill=\"#FFFFFF\" stroke=\"#27324B\" stroke-width=\"2\" stroke-linejoin=\"round\"/> </svg>"};
+  const VOCAB = [
+    ["0026","appearance","ap · pear · ance","[əpíərəns]","출현, 나타남 · 외관, 겉모습"],
+    ["0027","personality","per · son · al · i · ty","[pə̀ːrsənǽləti]","성격, 인성 · 개성"],
+    ["0028","gender","gen · der","[dʒéndər]","성, 성별"],
+    ["0029","typical","typ · i · cal","[típikəl]","전형적인, 대표적인"],
+    ["0030","capable","ca · pa · ble","[kéipəbl]","유능한, 실력 있는 · ~할 능력이 있는"],
+    ["0031","attractive","at · trac · tive","[ətrǽktiv]","매력적인 · 사람을 끄는"],
+    ["0032","passive","pas · sive","[pǽsiv]","소극적인, 수동적인"],
+    ["0033","diligent","dil · i · gent","[dílədʒənt]","근면한, 성실한, 부지런한"],
+    ["0034","impatient","im · pa · tient","[impéiʃənt]","성급한, 참을성 없는"],
+    ["0035","ambitious","am · bi · tious","[æmbíʃəs]","야망이 있는, 야심 찬"],
+    ["0036","brilliant","bril · liant","[bríljənt]","훌륭한, 눈부신 · 뛰어난"],
+    ["0037","elegant","el · e · gant","[éləgənt]","우아한, 품위 있는"]
+  ];
+
+  const daysKo = ['일','월','화','수','목','금','토'];
+  let curDate = new Date(2026, 11, 23); // 2026-12-23
+  let quizMode = false;
+
+  const fmt = (d) => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const fmtDot = (d) => d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0') + ' (' + daysKo[d.getDay()] + ')';
+
+  // Stamps (1/10)
+  const sg = document.getElementById('stamps-grid');
+  for (let i = 1; i <= 10; i++) {
+    const el = document.createElement('div');
+    el.className = 'stamp' + (i === 1 ? ' done' : '');
+    el.innerHTML = '<span class="sn">' + i + '</span><span>' + (i === 1 ? 'CLEAR' : (i === 10 ? '선물?' : '대기')) + '</span>';
+    sg.appendChild(el);
+  }
+
+  function renderDate() {
+    const ymd = fmt(curDate);
+    document.getElementById('date-main').textContent = fmtDot(curDate);
+    const info = DAYS_DATA[ymd];
+    document.getElementById('date-sub').textContent = info ? info.sub : '기록 대기 중인 날짜';
+
+    // Routine checkboxes (per-date localStorage)
+    const items = Array.from(document.querySelectorAll('.check-item'));
+    let totalDone = 0;
+    const grp = { morning:[0,0], evening:[0,0], bedtime:[0,0] };
+    items.forEach(el => {
+      const k = 'dahye_day_' + ymd + '_' + el.dataset.key;
+      const g = el.closest('[data-group]').dataset.group;
+      const done = localStorage.getItem(k) === '1';
+      el.classList.toggle('done', done);
+      el.querySelector('.box').textContent = done ? '✓' : '';
+      grp[g][1]++;
+      if (done) { grp[g][0]++; totalDone++; }
+    });
+    const pct = Math.round(totalDone / items.length * 100);
+    document.getElementById('prog-text').textContent = totalDone + ' / ' + items.length + ' (' + pct + '%)';
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('cnt-morning').textContent = grp.morning[0] + ' / ' + grp.morning[1];
+    document.getElementById('cnt-evening').textContent = grp.evening[0] + ' / ' + grp.evening[1];
+    document.getElementById('cnt-bedtime').textContent = grp.bedtime[0] + ' / ' + grp.bedtime[1];
+
+    // News tab
+    const nm = document.getElementById('news-morning-box');
+    const na = document.getElementById('news-articles-box');
+    if (info) {
+      nm.innerHTML =
+        '<div class="card-head"><h2 class="card-title">아침 모닝콜 · 신문 토론</h2><span class="badge peach">논술 워밍업</span></div>' +
+        '<div class="talk-box">' +
+        '<div><strong>날씨:</strong> ' + info.weather + '</div>' +
+        '<div><strong>사자성어:</strong> ' + info.idiom + '</div>' +
+        '<div><strong>속담:</strong> ' + info.proverb + '</div>' +
+        '<div><strong>미니 논술 질문:</strong> ' + info.essayQ + '</div>' +
+        '<div><strong>응원:</strong> ' + info.cheer + '</div>' +
+        '</div>' +
+        '<div class="btn-row"><a class="btn primary" href="#" role="button" data-prompt="다혜의 아침 신문 제8호 인쇄용 PDF 파일 여기 채팅으로 바로 보내줘." data-web-note="pdf-news">📄 A4 PDF 파일 받기</a></div>';
+
+      na.innerHTML =
+        '<div class="card-head"><h2 class="card-title">오늘의 쉬운 한장뉴스</h2><span class="badge sky">제8호 · 그림판</span></div>' +
+        info.articles.map(a =>
+          '<div class="article"><div class="article-row">' +
+          '<div class="article-art">' + (a.svg || '') + '</div>' +
+          '<div class="article-body"><div class="kicker">' + a.k + '</div><h3>' + a.t + '</h3><p>' + a.b + '</p></div>' +
+          '</div></div>'
+        ).join('') +
+        '<div class="article"><div class="kicker">쉬운 국어사전 콕콕</div><div class="dict-grid">' +
+        info.dict.map(w => '<div class="dict-item"><strong>' + w[0] + '</strong> · ' + w[1] + '</div>').join('') +
+        '</div></div>';
+    } else {
+      nm.innerHTML = '<div class="empty-state">이 날짜(' + fmtDot(curDate) + ')의 뉴스·모닝콜은 아직 발행 전이에요!<br>평일 아침 8시(뉴스)·7시 40분(모닝콜)에 자동으로 채워집니다.</div>';
+      na.innerHTML = '';
+      na.style.display = 'none';
+    }
+    na.style.display = info ? 'block' : 'none';
+
+    // Twin tab
+    document.getElementById('twin-body').innerHTML =
+      '<div class="empty-state">' + fmtDot(curDate) + '에 등록된 틀린 문제가 아직 없어요.<br>아래 버튼으로 틀린 문제 사진을 보내면 같은 유형 쌍둥이 문제를 여기 날짜별로 채워 드릴게요!</div>';
+
+    // Speak tab
+    const sb = document.getElementById('speak-detail-box');
+    if (info && info.speak) {
+      const s = info.speak;
+      sb.innerHTML =
+        '<div class="card-head"><h2 class="card-title">' + s.title + '</h2><span class="badge lav">' + s.time + '</span></div>' +
+        '<div class="sub-head">잘한 표현</div>' +
+        s.good.map(g => '<div class="expr-item"><strong>' + g[0] + '</strong>' + g[1] + '</div>').join('') +
+        '<div class="sub-head">다듬을 포인트</div>' +
+        s.fix.map(f => '<div class="fix-item"><div class="bef">' + f[0] + '</div><div class="aft">' + f[1] + '</div><div>' + f[2] + '</div></div>').join('') +
+        '<div class="sub-head">오늘 단어 체크 (한국말 → 영어)</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">' +
+        s.words.map(w => '<span class="badge ' + (w[2]==='ok'?'mint':(w[2]==='hint'?'butter':'coral')) + '">' + w[0] + ' · ' + w[1] + '</span>').join('') +
+        '</div>' +
+        '<div class="talk-box" style="margin-top:12px;"><div><strong>동동의 한마디:</strong> ' + s.note + '</div></div>';
+    } else {
+      sb.innerHTML = '<div class="empty-state">이 날짜에는 영어 스피킹 수업 기록이 없어요.<br>수·금 22:00 / 일 10:00 (12/25 금 오전 11:00 특별 시간)</div>';
+    }
+  }
+
+  let curAudio = null;
+  let curPlayBtn = null;
+  function playWord(id, btn) {
+    if (curAudio) { curAudio.pause(); curAudio.currentTime = 0; }
+    if (curPlayBtn) { curPlayBtn.classList.remove('playing'); curPlayBtn.textContent = '🔊 듣기'; }
+    const audio = new Audio('audio/' + id + '.mp3');
+    curAudio = audio;
+    curPlayBtn = btn;
+    btn.classList.add('playing');
+    btn.textContent = '재생 중…';
+    audio.onended = () => { btn.classList.remove('playing'); btn.textContent = '🔊 듣기'; };
+    audio.onerror = () => { btn.classList.remove('playing'); btn.textContent = '🔊 듣기'; };
+    audio.play().catch(() => { btn.classList.remove('playing'); btn.textContent = '🔊 듣기'; });
+  }
+
+  function renderVocab() {
+    const list = document.getElementById('vocab-list');
+    let learnedCnt = 0;
+    list.innerHTML = '';
+    VOCAB.forEach(w => {
+      const lk = 'dahye_vocab_' + w[0];
+      const learned = localStorage.getItem(lk) === '1';
+      if (learned) learnedCnt++;
+      const card = document.createElement('div');
+      card.className = 'v-card' + (learned ? ' learned' : '');
+      card.innerHTML =
+        '<div class="v-top"><span class="v-num">' + w[0] + '</span><button type="button" class="v-chk">' + (learned ? '✓ 외웠어요' : '외웠어요') + '</button></div>' +
+        '<div class="v-main">' +
+        '<div class="v-art">' + (VOCAB_SVGS[w[0]] || '') + '</div>' +
+        '<div class="v-info">' +
+        '<div class="v-word-row"><div class="v-word">' + w[1] + '</div><button type="button" class="v-play" aria-label="' + w[1] + ' 발음 듣기">🔊 듣기</button></div>' +
+        '<div class="v-syll">' + w[2] + ' &nbsp; ' + w[3] + '</div>' +
+        '<div class="v-ko' + (quizMode ? ' hidden' : '') + '">' + w[4] + '</div>' +
+        '</div></div>';
+      card.querySelector('.v-play').addEventListener('click', (e) => {
+        e.stopPropagation();
+        playWord(w[0], e.currentTarget);
+      });
+      card.querySelector('.v-chk').addEventListener('click', (e) => {
+        e.stopPropagation();
+        localStorage.setItem(lk, learned ? '0' : '1');
+        renderVocab();
+      });
+      card.addEventListener('click', () => {
+        const ko = card.querySelector('.v-ko');
+        if (ko.classList.contains('hidden')) ko.classList.remove('hidden');
+      });
+      list.appendChild(card);
+    });
+    document.getElementById('vocab-prog').textContent = learnedCnt + ' / ' + VOCAB.length + ' 외웠어요';
+  }
+
+  // Events
+  document.querySelectorAll('.check-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const k = 'dahye_day_' + fmt(curDate) + '_' + el.dataset.key;
+      localStorage.setItem(k, localStorage.getItem(k) === '1' ? '0' : '1');
+      renderDate();
+    });
+  });
+  document.getElementById('reset-today').addEventListener('click', () => {
+    document.querySelectorAll('.check-item').forEach(el => {
+      localStorage.removeItem('dahye_day_' + fmt(curDate) + '_' + el.dataset.key);
+    });
+    renderDate();
+  });
+  document.getElementById('prev-day').addEventListener('click', () => { curDate.setDate(curDate.getDate() - 1); renderDate(); });
+  document.getElementById('next-day').addEventListener('click', () => { curDate.setDate(curDate.getDate() + 1); renderDate(); });
+  document.getElementById('quiz-btn').addEventListener('click', (e) => {
+    quizMode = !quizMode;
+    e.currentTarget.textContent = quizMode ? '👀 뜻 가리기 퀴즈 ON' : '🙈 뜻 가리기 퀴즈 OFF';
+    renderVocab();
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
+    });
+  });
+
+  renderDate();
+  renderVocab();
+})();
+</script>
+<div class="web-toast" id="web-toast" role="status" aria-live="polite"></div>
+<script>
+/* Web version only: buttons that rely on the Pickle app chat show a friendly note instead of doing nothing. */
+(function(){
+  var toast = document.getElementById('web-toast');
+  var timer = null;
+  var notes = {
+    'pdf-vocab': 'PDF 파일은 엄마 폰의 Pickle 앱에서 받을 수 있어요. 여기서는 🖨️ 단어장 인쇄 버튼으로 저장할 수 있어요!',
+    'pdf-news': '신문 PDF는 엄마 폰의 Pickle 앱에서 받을 수 있어요. 여기서는 브라우저의 인쇄·공유로 저장할 수 있어요!',
+    'twin-send': '틀린 문제 사진은 엄마 폰의 Pickle 앱에서 보낼 수 있어요. 엄마께 사진을 보내면 여기에 채워 줄게요!'
+  };
+  function show(msg){
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(timer);
+    timer = setTimeout(function(){ toast.classList.remove('on'); }, 3600);
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[data-prompt]') : null;
+    if (!a) return;
+    e.preventDefault();
+    show(notes[a.getAttribute('data-web-note')] || '이 버튼은 엄마 폰의 Pickle 앱에서만 돼요!');
+  });
+})();
+</script>
+</body>
+</html>
