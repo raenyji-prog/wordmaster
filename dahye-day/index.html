@@ -249,9 +249,344 @@
     transition: opacity .2s ease, transform .2s ease; z-index: 100;
   }
   .web-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ================= Tablet landscape dashboard + pastel magical-girl weekly challenge ================= */
+  [hidden] { display: none !important; }
+  :root {
+    --pink-50:#FFF3F8; --pink-100:#FFE1EE; --pink-200:#FFC6DF; --pink-400:#FF8FBE; --pink-ink:#A63F72;
+    --sky-50:#F1F9FF; --sky-100:#DDF1FF; --sky-200:#BFE4FF; --sky-400:#7CC4FF; --sky-ink:#2A6EA8;
+    --butter-50:#FFFBEB; --butter-100:#FFF1C2; --butter-200:#FFE28A; --butter-400:#FFC94D; --butter-ink:#8A6200;
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #FFF1F6 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #EEF9FF 0%, transparent 55%),
+      var(--bg);
+  }
+  .topbar { max-width: 1460px; margin: 0 auto 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .tb-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .tb-mascot { width: 36px; height: 36px; display: inline-flex; flex: 0 0 36px; }
+  .tb-mascot svg { width: 100%; height: 100%; display: block; }
+  .tb-title { font-family: Jua, Pretendard, sans-serif; font-size: 22px; line-height: 1.1; color: var(--ink); letter-spacing: -.01em; }
+  .tb-date { font-size: 12px; font-weight: 800; color: var(--pink-ink); background: var(--pink-100); border: 1px solid var(--pink-200); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .tb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mode-switch { display: inline-flex; background: #F3ECE4; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+  .mode-btn { border: none; background: transparent; color: var(--muted); font-family: Pretendard, sans-serif; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; white-space: nowrap; }
+  .mode-btn.active { background: var(--ink); color: #fff; box-shadow: 0 2px 6px rgba(43,36,30,.18); }
+  #tabs-view { display: block; }
+  body.view-dash #tabs-view { display: none; }
+  body.view-tabs #dash-view { display: none; }
+  @media (min-width: 900px) { body { padding: 10px 14px 14px; } }
+
+  .dashwrap { max-width: 1460px; margin: 0 auto; }
+  .dash-grid { display: grid; grid-template-columns: minmax(0,.94fr) minmax(0,1.16fr) minmax(0,1fr); gap: 12px; align-items: stretch; }
+  .dash-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .dc-card { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 13px 14px; box-shadow: var(--shadow); min-width: 0; position: relative; }
+  .dc-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; flex-wrap: wrap; }
+  .dc-title { font-family: Jua, Pretendard, sans-serif; font-size: 18px; font-weight: 400; color: var(--ink); line-height: 1.15; margin: 0; }
+  .dc-sub { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-right: auto; }
+  .mini-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); font-family: Pretendard, sans-serif; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 999px; cursor: pointer; min-height: 32px; white-space: nowrap; }
+  .dc-head .mini-btn, .dc-head .badge { margin-left: auto; }
+  .mini-btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+  .mini-btn:active { transform: scale(.97); }
+  .icon-btn { border: none; background: #F4EEF6; color: var(--ink); width: 32px; height: 32px; border-radius: 50%; font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 32px; }
+  .dc-card .del { border: none; background: transparent; color: #B9A9B6; font-size: 16px; line-height: 1; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; flex: 0 0 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .dc-card .del:hover { background: #FBE9EC; color: #C2506B; }
+
+  /* Clock / weather card */
+  #card-clock { background: linear-gradient(150deg,#FFFDF8 0%, #F2FAFF 55%, #FFF3F8 100%); border-color: #E3EEF7; }
+  .clock-row { display: flex; align-items: center; gap: 12px; }
+  .clock-time { font-family: Jua, Pretendard, sans-serif; font-size: 46px; line-height: 1; color: var(--ink); letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .clock-sec { font-size: 20px; color: var(--pink-400); margin-left: 2px; vertical-align: 4px; }
+  .clock-side { min-width: 0; }
+  .clock-date { font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .clock-greet { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .weather-line { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 11.8px; font-weight: 700; color: #4A5B6B; line-height: 1.4; min-height: 16px; }
+  .weather-line .wx-ico { font-size: 14px; flex: 0 0 auto; }
+  #weather-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mask-chip { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; background: #FFE3E0; color: #B43A2F; border: 1px solid #F5C1BA; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .clock-toggles { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+  .pill-btn { border: 1px solid var(--line); background: rgba(255,255,255,.85); color: var(--muted); font-family: Pretendard, sans-serif; font-size: 11.8px; font-weight: 800; padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 34px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .pill-btn.on { background: #3B3550; color: #FFF7D1; border-color: #3B3550; }
+  .pill-btn:disabled { opacity: .55; cursor: default; }
+
+  /* Weekly 6-day challenge / allowance card */
+  #card-reward { background: linear-gradient(165deg,#FFFAFD 0%, #FFF1F7 42%, #F0F9FF 78%, #FFFBEA 100%); border: 1.5px solid #F8D8E7; display: flex; flex-direction: column; }
+  .rc-head { display: flex; align-items: center; gap: 6px; }
+  .rc-title { font-family: Jua, Pretendard, sans-serif; font-size: 18px; color: #8E3C68; line-height: 1.1; }
+  .rc-head-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .rc-count { font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(90deg,#FF9BC4,#FFB38A); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .rc-week { font-size: 11px; font-weight: 700; color: var(--muted); margin: 2px 0 6px; }
+  .rc-days { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 5px; }
+  .rc-days .day { border: 1.5px solid #EFD9E7; background: #fff; border-radius: 12px; padding: 5px 0 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.1; font-family: Pretendard, sans-serif; color: var(--muted); min-height: 50px; position: relative; transition: transform .12s ease, background .15s; }
+  .rc-days .day .dow { font-size: 10px; font-weight: 800; }
+  .rc-days .day .dnum { font-size: 13px; font-weight: 800; color: var(--ink); margin-top: 1px; }
+  .rc-days .day .dmark { font-size: 10px; font-weight: 900; color: transparent; height: 12px; line-height: 12px; }
+  .rc-days .day.today { border-color: #FF9BC4; box-shadow: 0 0 0 2px #FFE1EE; }
+  .rc-days .day.on { background: linear-gradient(180deg,#FFD1E4,#FFE9F2); border-color: #FF9BC4; }
+  .rc-days .day.on .dmark { color: #B0386C; }
+  .rc-days .day.locked { cursor: default; }
+  .rc-days .day:active { transform: scale(.95); }
+  .rc-scene-wrap { position: relative; margin-top: 8px; border-radius: 18px; overflow: hidden; background: #FFF9F3; border: 1.5px dashed #F0DCE8; }
+  .rc-scene { display: block; width: 100%; height: auto; aspect-ratio: 360 / 220; }
+  .rc-scene svg { display: block; width: 100%; height: 100%; }
+  .rc-scene [data-layer] { opacity: 0; transition: opacity .5s ease; }
+  .rc-scene [data-layer].on { opacity: 1; }
+  .rc-scene.complete svg { animation: rcFloat 3.6s ease-in-out infinite; }
+  @keyframes rcFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  .rc-scene .twk { animation: rcTwinkle 1.5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  .rc-scene .twk.d1 { animation-delay: .35s; }
+  .rc-scene .twk.d2 { animation-delay: .7s; }
+  .rc-scene .twk.d3 { animation-delay: 1.05s; }
+  @keyframes rcTwinkle { from { opacity: .25; transform: scale(.72) rotate(-8deg); } to { opacity: 1; transform: scale(1.12) rotate(8deg); } }
+  @media (prefers-reduced-motion: reduce) { .rc-scene.complete svg, .rc-scene .twk { animation: none !important; } }
+  .rc-badge { position: absolute; top: 8px; right: 8px; background: linear-gradient(90deg,#FF8FBE,#FFB26B); color: #fff; font-family: Jua, Pretendard, sans-serif; font-size: 14px; padding: 4px 11px; border-radius: 999px; box-shadow: 0 4px 10px rgba(255,143,190,.35); white-space: nowrap; }
+  .rc-status { margin-top: 7px; text-align: center; font-size: 12.8px; font-weight: 800; color: #8E3C68; min-height: 18px; line-height: 1.35; }
+  .rc-status.done { color: #B0386C; font-size: 13.5px; }
+  .rc-settings { margin-top: 8px; background: #fff; border: 1px dashed #EFC9DE; border-radius: 14px; padding: 9px 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; }
+  .rc-settings label { display: inline-flex; align-items: center; gap: 4px; }
+  .rc-settings input { width: 68px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-weight: 800; color: var(--ink); background: #FFFDFB; }
+  .rc-wallet { margin-top: 9px; display: grid; gap: 6px; }
+  .rc-wallet-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255,255,255,.85); border: 1px solid #F3DCE9; border-radius: 14px; padding: 7px 11px; }
+  .rc-wallet-row small { display: block; font-size: 10.5px; font-weight: 800; color: var(--muted); line-height: 1.2; }
+  .rc-wallet-row b { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 19px; color: #8E3C68; line-height: 1.15; }
+  .rc-wallet-row.small b { font-size: 16px; color: var(--sky-ink); }
+  .rc-pay { border: none; background: linear-gradient(90deg,#FF8FBE,#FFA26B); color: #fff; font-family: Pretendard, sans-serif; font-size: 12.5px; font-weight: 800; padding: 9px 14px; border-radius: 12px; cursor: pointer; min-height: 38px; white-space: nowrap; box-shadow: 0 3px 8px rgba(255,143,190,.35); }
+  .rc-pay:disabled { background: #EDE3EA; color: #B4A6B1; box-shadow: none; cursor: default; }
+  .rc-ledger { margin-top: 6px; display: grid; gap: 4px; max-height: 78px; overflow-y: auto; font-size: 11.5px; }
+  .rc-ledger-row { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.7); border: 1px solid #F4E4EC; border-radius: 10px; padding: 4px 8px; font-weight: 700; color: var(--ink); }
+  .rc-ledger-row .wk { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-ledger-row .amt { font-weight: 800; color: #8E3C68; }
+  .rc-chip { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .rc-chip.wait { background: #FFE9A8; color: #7A5A00; }
+  .rc-chip.paid { background: #DDEFE4; color: #2F6B4A; }
+  .rc-empty { font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; padding: 3px 0; }
+
+  /* Schedule card */
+  #card-schedule { border-color: #F1E6C8; background: linear-gradient(170deg,#FFFEFA 0%, #FFFBEC 100%); }
+  #card-schedule .dc-title { color: #7A5A00; }
+  .sch-add { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; padding: 8px; background: #fff; border: 1px dashed #E8D9AE; border-radius: 12px; align-items: center; }
+  .sch-add input[type="date"], .sch-add input[type="text"], .dd-add input, .dd-add select, .req-form input { border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; font-family: Pretendard, sans-serif; font-size: 12px; font-weight: 700; color: var(--ink); background: #FFFDFB; min-height: 34px; min-width: 0; }
+  .sch-add input[type="date"] { width: 118px; }
+  .sch-add #sch-time { width: 92px; }
+  .sch-add #sch-text { flex: 1 1 110px; }
+  .sch-add .mini-btn { margin-left: 0; }
+  .sch-add label { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+  .sch-list { display: grid; gap: 5px; }
+  .sch-day { display: flex; gap: 8px; align-items: flex-start; border-radius: 13px; padding: 5px 6px; border: 1px solid transparent; }
+  .sch-day.today { background: #FFF4DA; border-color: #F2DD9B; }
+  .sch-day.next-day { background: #FFF6FA; border-color: #F8D8E7; }
+  .sch-date { flex: 0 0 52px; text-align: center; padding-top: 3px; line-height: 1.1; }
+  .sch-date b { display: block; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 16px; color: var(--ink); }
+  .sch-date span { display: block; font-size: 11px; font-weight: 800; color: var(--muted); }
+  .sch-tag, .sch-note { display: inline-block; font-style: normal; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; margin-top: 2px; white-space: nowrap; }
+  .sch-tag.today-tag { background: #FFC94D; color: #5E4200; }
+  .sch-tag.next-tag { background: #FFB3D2; color: #7E2E55; }
+  .sch-note { background: #FFE3E0; color: #B43A2F; }
+  .sch-items { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 5px; align-items: center; padding-top: 2px; }
+  .sch-item { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #F0E6D2; border-radius: 999px; padding: 3px 4px 3px 8px; font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.25; max-width: 100%; }
+  .sch-item .t { font-weight: 800; color: #8A6200; white-space: nowrap; }
+  .sch-item .x { min-width: 0; overflow-wrap: anywhere; }
+  .sch-item .del { width: 20px; height: 20px; flex: 0 0 20px; font-size: 14px; }
+  .sch-item.next-item { background: linear-gradient(90deg,#FFE1EE,#FFF0F6); border-color: #FF9BC4; box-shadow: 0 0 0 2px rgba(255,155,196,.18); }
+  .sch-item.next-item .t { color: #A63F72; }
+  .next-flag { font-size: 9.5px; font-weight: 800; background: #FF8FBE; color: #fff; padding: 1px 6px; border-radius: 999px; }
+  .sch-item.off { opacity: .62; }
+  .sch-item.off .x { text-decoration: line-through; }
+  .sch-empty { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .sch-regular { margin-top: 7px; border-top: 1px dashed #EFE2C2; padding-top: 6px; }
+  .reg-head { font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+  .reg-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .reg-item { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #5E564A; background: #FFFDF5; border: 1px solid #EFE4C6; border-radius: 999px; padding: 2px 3px 2px 8px; }
+  .reg-item b { color: #8A6200; }
+  .reg-item .del { width: 18px; height: 18px; flex: 0 0 18px; font-size: 13px; }
+
+  /* D-Day card */
+  #card-dday { background: linear-gradient(170deg,#FFFDF4 0%, #FFF8E3 100%); border-color: #F1E3B8; }
+  #card-dday .dc-title { color: #7A5A00; }
+  .dd-add { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; padding: 8px; background: #fff; border: 1px dashed #E8D9AE; border-radius: 12px; align-items: center; }
+  .dd-add select { width: 54px; padding-left: 4px; padding-right: 2px; }
+  .dd-add #dd-label { flex: 1 1 90px; }
+  .dd-add input[type="date"] { width: 118px; }
+  .dd-add .mini-btn { margin-left: 0; }
+  .dd-list { display: grid; gap: 5px; }
+  .dd-item { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #F1E7C9; border-radius: 13px; padding: 6px 7px 6px 9px; }
+  .dd-emoji { font-size: 19px; flex: 0 0 auto; line-height: 1; }
+  .dd-info { flex: 1; min-width: 0; line-height: 1.2; }
+  .dd-info b { display: block; font-size: 12.8px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dd-info small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .dd-badge { flex: 0 0 auto; font-family: Jua, Pretendard, sans-serif; font-size: 14px; padding: 4px 9px; border-radius: 999px; white-space: nowrap; line-height: 1.1; }
+  .dd-badge.up { background: #FFE1EE; color: #A63F72; }
+  .dd-badge.day { background: linear-gradient(90deg,#FF8FBE,#FFB26B); color: #fff; }
+  .dd-badge.past { background: #E3F1FC; color: #2A6EA8; }
+
+  /* Request mailbox card */
+  #card-req { background: linear-gradient(170deg,#FFFBFB 0%, #FFF3F4 100%); border-color: #F6DADF; }
+  #card-req .dc-title { color: #A63F5E; }
+  .req-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .req-quick button { border: 1.5px solid #F6D3DB; background: #fff; border-radius: 13px; padding: 9px 6px; font-family: Pretendard, sans-serif; font-size: 12.5px; font-weight: 800; color: #7E3A4E; cursor: pointer; min-height: 40px; line-height: 1.2; display: flex; align-items: center; justify-content: center; gap: 4px; transition: transform .12s ease; }
+  .req-quick button:active { transform: scale(.96); }
+  .req-quick button:hover { background: #FFF0F4; }
+  .req-form { display: flex; gap: 5px; margin-top: 6px; }
+  .req-form input { flex: 1; min-width: 0; }
+  .req-form .mini-btn { margin-left: 0; flex: 0 0 auto; }
+  .req-list { margin-top: 7px; display: grid; gap: 5px; max-height: 132px; overflow-y: auto; }
+  .req-item { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #F4DDE3; border-radius: 12px; padding: 5px 6px 5px 8px; }
+  .req-item.done { background: #F6F7F4; border-color: #E4E8E0; opacity: .78; }
+  .req-emoji { font-size: 16px; flex: 0 0 auto; }
+  .req-body { flex: 1; min-width: 0; line-height: 1.2; }
+  .req-body b { display: block; font-size: 12.5px; font-weight: 800; color: var(--ink); }
+  .req-item.done .req-body b { text-decoration: line-through; color: var(--muted); }
+  .req-body small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .req-ok { border: none; background: #FF8FBE; color: #fff; font-family: Pretendard, sans-serif; font-size: 11.5px; font-weight: 800; padding: 0 10px; height: 30px; border-radius: 999px; cursor: pointer; flex: 0 0 auto; }
+  .req-empty { background: #fff; border: 1px dashed #F0D6DD; border-radius: 12px; padding: 12px 8px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1.5; }
+
+  /* Quick links card */
+  #card-quick { background: linear-gradient(170deg,#FAFFFC 0%, #EEF9F3 100%); border-color: #D6EEE1; }
+  #card-quick .dc-title { color: #1C6649; }
+  .qr-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+  .qr-line b { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 16px; color: #1C6649; }
+  .qr-line span { color: var(--muted); }
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .quick-grid button { border: 1px solid #CFE8DB; background: #fff; border-radius: 13px; padding: 8px 6px; font-family: Pretendard, sans-serif; font-size: 12px; font-weight: 800; color: #1C6649; cursor: pointer; min-height: 38px; line-height: 1.2; }
+  .quick-grid button:hover { background: #EDF8F2; }
+  .quick-grid button:active { transform: scale(.97); }
+
+  /* Mobile: clean vertical stack */
+  @media (max-width: 899px) {
+    .topbar { margin-bottom: 8px; }
+    .tb-title { font-size: 19px; }
+    .tb-right { width: 100%; justify-content: space-between; }
+    .dash-grid { grid-template-columns: 1fr; gap: 10px; }
+    .dash-col { display: contents; }
+    #card-clock { order: 1; } #card-reward { order: 2; } #card-req { order: 3; } #card-schedule { order: 4; } #card-dday { order: 5; } #card-quick { order: 6; }
+    .clock-time { font-size: 40px; }
+    .dc-card { padding: 12px; border-radius: 18px; }
+    .rc-scene-wrap { margin-top: 7px; }
+    .req-list { max-height: none; }
+    .rc-ledger { max-height: none; }
+  }
+  /* Short landscape screens (e.g. 1024x600): tighten a bit */
+  @media (min-width: 900px) and (max-height: 700px) {
+    body { padding: 7px 11px 8px; }
+    .topbar { margin-bottom: 5px; }
+    .tb-mascot { width: 28px; height: 28px; flex-basis: 28px; }
+    .tb-title { font-size: 18px; }
+    .dash-grid { gap: 9px; }
+    .dash-col { gap: 9px; }
+    .dc-card { padding: 8px 10px; border-radius: 16px; }
+    .dc-head { margin-bottom: 5px; }
+    .dc-title { font-size: 16px; }
+    .clock-time { font-size: 31px; }
+    .clock-sec { font-size: 15px; vertical-align: 2px; }
+    .clock-row { gap: 9px; }
+    .weather-line { margin-top: 5px; font-size: 11px; }
+    .clock-toggles { margin-top: 6px; }
+    .pill-btn { min-height: 29px; padding: 4px 9px; font-size: 11px; }
+    .rc-title { font-size: 16px; }
+    .rc-week { margin: 1px 0 4px; }
+    .rc-days .day { min-height: 40px; padding: 3px 0 2px; border-radius: 10px; }
+    .rc-days .day .dnum { font-size: 12px; }
+    .rc-scene-wrap { margin-top: 5px; border-radius: 14px; }
+    .rc-scene { max-height: 150px; }
+    .rc-status { margin-top: 4px; font-size: 11.5px; min-height: 15px; }
+    .rc-wallet { margin-top: 5px; gap: 4px; }
+    .rc-wallet-row { padding: 4px 9px; border-radius: 11px; }
+    .rc-wallet-row small { font-size: 9.5px; }
+    .rc-wallet-row b { font-size: 15px; }
+    .rc-wallet-row.small b { font-size: 13px; }
+    .rc-pay { min-height: 30px; padding: 5px 10px; font-size: 11.5px; }
+    .rc-ledger { max-height: 46px; margin-top: 4px; }
+    .sch-list { gap: 3px; }
+    .sch-day { padding: 2px 4px; gap: 5px; border-radius: 10px; }
+    .sch-date { flex-basis: 46px; padding-top: 1px; }
+    .sch-date b { font-size: 14px; }
+    .sch-items { gap: 3px 4px; padding-top: 1px; }
+    .sch-item { font-size: 10.8px; padding: 1.5px 3px 1.5px 6px; }
+    .sch-item .del { width: 17px; height: 17px; flex-basis: 17px; font-size: 12px; }
+    .sch-regular { margin-top: 5px; padding-top: 4px; }
+    .reg-item { font-size: 10px; padding: 1px 2px 1px 6px; }
+    .dd-list { gap: 3px; }
+    .dd-item { padding: 3px 5px 3px 7px; border-radius: 10px; }
+    .dd-emoji { font-size: 15px; }
+    .dd-info b { font-size: 11.5px; }
+    .dd-info small { font-size: 9.5px; }
+    .dd-badge { font-size: 12px; padding: 2px 7px; }
+    .req-quick { gap: 4px; }
+    .req-quick button { min-height: 30px; padding: 4px 4px; font-size: 11.5px; }
+    .req-form { margin-top: 4px; }
+    .req-form input { min-height: 30px; padding: 4px 7px; }
+    .req-list { max-height: 84px; margin-top: 5px; gap: 4px; }
+    .req-item { padding: 3px 5px 3px 7px; border-radius: 10px; }
+    .req-ok { height: 26px; }
+    .req-empty { padding: 7px 6px; font-size: 10.5px; }
+    .quick-grid { margin-top: 6px; gap: 4px; }
+    .quick-grid button { min-height: 30px; padding: 4px 5px; font-size: 11.5px; }
+    .qr-line { margin-bottom: 3px; }
+    .qr-line b { font-size: 14px; }
+    .progress-bar { height: 7px; }
+  }
+
+  /* Soft night mode */
+  html.night {
+    --bg:#1C1826; --paper:#2A2438; --ink:#F4EDFF; --muted:#B7AAC8; --line:#3E3552;
+    --peach:#4A3540; --peach-ink:#FFD5B8; --lav:#3B3358; --lav-ink:#D8CCFF;
+    --mint:#283F37; --mint-ink:#B8F0D8; --sky:#293A52; --sky-ink:#C6E5FF;
+    --butter:#453B22; --butter-ink:#FFE9A8; --coral:#4A2E31; --coral-ink:#FFC3B8;
+    --accent:#E58F76; --shadow: 0 2px 12px rgba(0,0,0,.35);
+    --pink-50:#3A2C3A; --pink-100:#4A2F44; --pink-200:#6A3E5C; --pink-ink:#FFC2DC;
+    --sky-50:#243247; --sky-100:#2B3D55; --sky-200:#3A5473; --sky-ink:#BFE0FF;
+    --butter-50:#3A3320; --butter-100:#4A4024; --butter-200:#5E5230; --butter-ink:#FFE39B;
+  }
+  html.night body { background: #181420; }
+  html.night .dc-card { background: #2A2438 !important; border-color: #3E3552 !important; }
+  html.night #card-clock { background: linear-gradient(150deg,#2B2639 0%, #243044 100%) !important; }
+  html.night #card-reward { background: linear-gradient(165deg,#30273B 0%, #3A2B40 55%, #273346 100%) !important; border-color: #5A3E58 !important; }
+  html.night #card-schedule, html.night #card-dday { background: #2B2836 !important; }
+  html.night #card-req { background: #322530 !important; }
+  html.night #card-quick { background: #24332F !important; }
+  html.night .rc-title, html.night .rc-status, html.night .rc-wallet-row b { color: #FFC2DC; }
+  html.night .rc-week, html.night .clock-greet, html.night .weather-line { color: #B7AAC8; }
+  html.night .clock-date, html.night .clock-time, html.night .rc-days .day .dnum { color: #F4EDFF; }
+  html.night .rc-days .day, html.night .rc-wallet-row, html.night .rc-ledger-row, html.night .rc-settings,
+  html.night .sch-item, html.night .dd-item, html.night .req-item, html.night .req-quick button, html.night .quick-grid button,
+  html.night .mini-btn, html.night .pill-btn, html.night .reg-item, html.night .sch-add, html.night .dd-add, html.night .req-empty { background: #322C42; border-color: #443B58; color: #EDE4FA; }
+  html.night .rc-days .day.on { background: linear-gradient(180deg,#6A3E5C,#4A2F44); border-color: #FF9BC4; }
+  html.night .rc-days .day.on .dmark { color: #FFC2DC; }
+  html.night .rc-wallet-row.small b { color: #BFE0FF; }
+  html.night .sch-day.today { background: #3B3524; border-color: #5E5230; }
+  html.night .sch-day.next-day { background: #362A3B; border-color: #5A3E58; }
+  html.night .sch-item.next-item { background: linear-gradient(90deg,#4A2F44,#3A2C3A); border-color: #FF8FBE; }
+  html.night .rc-scene-wrap { background: #201B2C; border-color: #443B58; }
+  html.night .rc-scene svg { filter: brightness(.86) saturate(.92); }
+  html.night .mode-switch { background: #322C42; border-color: #443B58; }
+  html.night .mode-btn.active { background: #F4EDFF; color: #2A2438; }
+  html.night .icon-btn { background: #3A3350; color: #F4EDFF; }
+  html.night .progress-bar { background: #3A3350; }
+  html.night .pill-btn.on { background: #FFE39B; color: #3A2F0E; border-color: #FFE39B; }
+  html.night .req-form input, html.night .sch-add input, html.night .dd-add input, html.night .dd-add select, html.night .rc-settings input { background: #322C42; border-color: #443B58; color: #EDE4FA; }
+  html.night input::placeholder { color: #8E82A6; }
+  html.night .req-item.done { background: #2A2836; border-color: #3A3B48; }
+  html.night .rc-empty, html.night .reg-head { color: #B7AAC8; }
+  /* tabs view night overrides */
+  html.night .hero { background: linear-gradient(135deg,#2E283C 0%, #332A3E 100%); }
+  html.night .check-item, html.night .v-card, html.night .twin-item, html.night .stamp, html.night .empty-state { background: #302A40; border-color: #3E3552; }
+  html.night .check-item.done { background: #234034; border-color: #2F5A47; }
+  html.night .talk-box { background: #2E2838; border-color: #443A54; }
+  html.night .dict-item { background: #352F47; }
+  html.night .date-btn { background: #3A334C; color: var(--ink); }
+  html.night .btn.soft { background: #3A334C; }
+  html.night .v-ko.hidden { background: #443A54; }
+  html.night .dinner-a { background: #2A2438; }
+  html.night .quote { background: rgba(255,255,255,.06); border-color: #5A4860; }
+  html.night .stamp.done, html.night .v-card.learned { background: var(--peach); border-color: #6A4A50; }
+  html.night .tab-btn { color: var(--muted); }
+  html.night .tab-btn.active { background: #F4EDFF; color: #2A2438; border-color: #F4EDFF; }
+
   @media print {
     body { background: #fff; padding: 0; }
-    .web-toast, .date-nav, .tabs, .btn-row, .quiz-toggle, .v-play, .v-chk, .reset-row, footer, .sync-pill, .note-card, .dinner-card { display: none !important; }
+    .web-toast, .topbar, #dash-view, .date-nav, .tabs, .btn-row, .quiz-toggle, .v-play, .v-chk, .reset-row, footer, .sync-pill, .note-card, .dinner-card { display: none !important; }
+    body.view-dash #tabs-view { display: block !important; }
     .panel.active { display: block !important; }
     .card, .v-card { box-shadow: none; break-inside: avoid; border-color: #ddd; }
     .v-ko.hidden { color: #222 !important; background: none !important; }
@@ -259,8 +594,311 @@
   }
 </style>
 </head>
-<body>
-<main class="wrap">
+<body class="view-dash">
+<header class="topbar" id="topbar">
+  <div class="tb-left">
+    <span class="tb-mascot" aria-hidden="true">
+      <svg viewBox="0 0 40 40">
+        <path d="M8 16l2-9 8 6zM32 16l-2-9-8 6z" fill="#FFFFFF" stroke="#6B5666" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M11 14l1-4 4 3zM29 14l-1-4-4 3z" fill="#BFE4FF"/>
+        <circle cx="20" cy="23" r="13.5" fill="#FFFFFF" stroke="#6B5666" stroke-width="2.4"/>
+        <circle cx="15" cy="23" r="1.9" fill="#5B4757"/><circle cx="25" cy="23" r="1.9" fill="#5B4757"/>
+        <circle cx="14.4" cy="22.3" r=".6" fill="#fff"/><circle cx="24.4" cy="22.3" r=".6" fill="#fff"/>
+        <ellipse cx="11.6" cy="27" rx="2.6" ry="1.5" fill="#FFB3C9"/><ellipse cx="28.4" cy="27" rx="2.6" ry="1.5" fill="#FFB3C9"/>
+        <path d="M17 27q3 3 6 0" fill="none" stroke="#6B5666" stroke-width="1.8" stroke-linecap="round"/>
+        <g transform="translate(27 9) rotate(18)">
+          <path d="M0 0 C-4 -6 -11 -6.5 -12 -1 C-12.5 4 -5 5 0 0 Z" fill="#9DD9FF" stroke="#6B5666" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M0 0 C4 -6 11 -6.5 12 -1 C12.5 4 5 5 0 0 Z" fill="#9DD9FF" stroke="#6B5666" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="0" cy="0" r="2.6" fill="#6FBEFF" stroke="#6B5666" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </span>
+    <div class="tb-title">다혜의 하루</div>
+    <span class="tb-date" id="tb-date">2026.12.24 목</span>
+  </div>
+  <div class="tb-right">
+    <div class="mode-switch" role="tablist" aria-label="화면 모드">
+      <button type="button" class="mode-btn active" data-mode="dash" role="tab" aria-selected="true">🖥️ 대시보드</button>
+      <button type="button" class="mode-btn" data-mode="tabs" role="tab" aria-selected="false">📚 하루 탭</button>
+    </div>
+    <span class="sync-pill" data-state="connecting" role="status" aria-live="polite" title="실시간 연결을 준비하고 있어요"><span class="dot"></span><span class="sync-text">연결 중…</span></span>
+  </div>
+</header>
+
+<main class="dashwrap" id="dash-view" aria-label="다혜의 하루 태블릿 대시보드">
+  <div class="dash-grid">
+    <div class="dash-col col-a">
+
+      <!-- Clock / weather / toggles -->
+      <section class="dc-card" id="card-clock" aria-label="시계와 날씨">
+        <div class="clock-row">
+          <div class="clock-time" aria-live="off"><span id="clock-time">15:45</span><span class="clock-sec" id="clock-sec">:00</span></div>
+          <div class="clock-side">
+            <div class="clock-date" id="clock-date">2026-12-24 목</div>
+            <div class="clock-greet" id="clock-greet">좋은 오후예요, 다혜! 🎀</div>
+          </div>
+        </div>
+        <div class="weather-line" title="오늘의 날씨">
+          <span class="wx-ico" aria-hidden="true">🌤️</span>
+          <span id="weather-text">오늘 날씨를 불러오는 중…</span>
+          <span class="mask-chip" id="weather-mask" hidden>😷 마스크 챙기기</span>
+        </div>
+        <div class="clock-toggles">
+          <button type="button" class="pill-btn" id="wakelock-btn" aria-pressed="false">☀️ 화면 켜짐 유지</button>
+          <button type="button" class="pill-btn" id="night-btn" aria-pressed="false">🌙 밤 모드</button>
+        </div>
+      </section>
+
+      <!-- Weekly 6-day challenge -> allowance 3,000원 -->
+      <section class="dc-card" id="card-reward" aria-label="주간 6일 챌린지와 용돈">
+        <div class="rc-head">
+          <div class="rc-title">🎀 이번 주 6일 챌린지</div>
+          <div class="rc-head-right">
+            <span class="rc-count" id="rc-count">0 / 6일</span>
+            <button type="button" class="icon-btn" id="rc-settings-btn" aria-label="목표 일수와 금액 수정" title="목표 일수·금액 수정">⚙️</button>
+          </div>
+        </div>
+        <div class="rc-week" id="rc-week">12/21(월) ~ 12/27(일)</div>
+        <div class="rc-days" id="rc-days" role="group" aria-label="이번 주 월요일부터 일요일까지"></div>
+        <div class="rc-settings" id="rc-settings" hidden>
+          <label>목표 <input type="number" id="rc-goal" min="1" max="7" step="1" inputmode="numeric"> 일</label>
+          <label>금액 <input type="number" id="rc-amount" min="0" step="500" inputmode="numeric"> 원</label>
+          <button type="button" class="mini-btn primary" id="rc-settings-save">저장</button>
+        </div>
+        <div class="rc-scene-wrap">
+          <div class="rc-scene" id="rc-scene" data-stage="0" role="img" aria-label="6일을 채우면 완성되는 파스텔 마법소녀 친구들">
+            <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="rcBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE6F1"/><stop offset=".48" stop-color="#E9F7FF"/><stop offset="1" stop-color="#FFF5CF"/>
+    </linearGradient>
+    <radialGradient id="rcGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".92"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g data-layer="bgoff">
+    <rect x="3" y="3" width="354" height="214" rx="20" fill="#FFFBF6" stroke="#EADCE6" stroke-width="2" stroke-dasharray="7 7"/>
+    <g fill="none" stroke="#E6D7E2" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 7">
+      <path d="M30 58q14-14 30-2q10-13 24-4"/><path d="M276 50q14-12 28 0"/>
+    </g>
+    <g fill="#FFEFC2" stroke="#E6D7E2" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="4 5">
+      <path d="M180.0 35.0 Q180.0 46.0 191.0 46.0 Q180.0 46.0 180.0 57.0 Q180.0 46.0 169.0 46.0 Q180.0 46.0 180.0 35.0 Z"/><path d="M54.0 111.0 Q54.0 118.0 61.0 118.0 Q54.0 118.0 54.0 125.0 Q54.0 118.0 47.0 118.0 Q54.0 118.0 54.0 111.0 Z"/><path d="M304.0 120.0 Q304.0 128.0 312.0 128.0 Q304.0 128.0 304.0 136.0 Q304.0 128.0 296.0 128.0 Q304.0 128.0 304.0 120.0 Z"/>
+    </g>
+  </g>
+  <g data-layer="bg">
+    <rect x="3" y="3" width="354" height="214" rx="20" fill="url(#rcBg)"/>
+    <circle cx="62" cy="46" r="34" fill="#FFFFFF" opacity=".5"/>
+    <circle cx="318" cy="174" r="46" fill="#FFFFFF" opacity=".36"/>
+    <circle cx="300" cy="36" r="17" fill="#FFE1EE" opacity=".85"/>
+    <circle cx="32" cy="168" r="13" fill="#D9F0FF" opacity=".9"/>
+    <circle cx="150" cy="196" r="20" fill="#FFF3C8" opacity=".55"/>
+    <g fill="#FFFFFF" opacity=".9">
+      <circle cx="24" cy="34" r="3"/><circle cx="118" cy="22" r="2.4"/><circle cx="246" cy="24" r="2.6"/>
+      <circle cx="342" cy="96" r="3"/><circle cx="14" cy="116" r="2.4"/><circle cx="346" cy="150" r="2.6"/>
+    </g>
+    <g fill="#FFD982">
+      <path d="M140 28l2.2 5.6 5.6 2.2-5.6 2.2-2.2 5.6-2.2-5.6-5.6-2.2 5.6-2.2z"/>
+      <path d="M236 42l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
+      <path d="M34 86l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z"/>
+    </g>
+    <ellipse cx="180" cy="205" rx="136" ry="10" fill="#E7D6EE" opacity=".55"/>
+  </g>
+  <g data-layer="glow"><ellipse cx="180" cy="122" rx="160" ry="96" fill="url(#rcGlow)"/></g>
+  <g data-layer="sketch" fill="#FFFFFF" fill-opacity=".5" stroke="#CDB8C9" stroke-width="2.6" stroke-dasharray="6 6" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="282" cy="144" rx="42" ry="38"/>
+    <ellipse cx="268" cy="90" rx="10" ry="30"/>
+    <ellipse cx="297" cy="88" rx="10" ry="30" transform="rotate(7 297 88)"/>
+    <ellipse cx="80" cy="142" rx="42" ry="38"/>
+    <path d="M42 120 L45 82 Q46 78 50 81 L76 100 Z"/>
+    <path d="M118 120 L115 82 Q114 78 110 81 L84 100 Z"/>
+    <ellipse cx="181" cy="148" rx="50" ry="46"/>
+    <circle cx="148" cy="110" r="15"/><circle cx="214" cy="110" r="15"/>
+    <path d="M46 168 L21 111"/><path d="M230 172 L257 116"/><path d="M320 166 L343 108"/>
+    <path d="M21.0 97.0 L24.7 105.9 L34.3 106.7 L27.0 112.9 L29.2 122.3 L21.0 117.3 L12.8 122.3 L15.0 112.9 L7.7 106.7 L17.3 105.9 Z"/><path d="M257.0 102.0 L260.7 110.9 L270.3 111.7 L263.0 117.9 L265.2 127.3 L257.0 122.3 L248.8 127.3 L251.0 117.9 L243.7 111.7 L253.3 110.9 Z"/><path d="M343.0 94.0 L346.7 102.9 L356.3 103.7 L349.0 109.9 L351.2 119.3 L343.0 114.3 L334.8 119.3 L337.0 109.9 L329.7 103.7 L339.3 102.9 Z"/>
+    <circle cx="56" cy="100" r="10"/><circle cx="212" cy="102" r="10"/><circle cx="282" cy="118" r="10"/>
+    <path d="M130.0 38.0 Q130.0 46.0 138.0 46.0 Q130.0 46.0 130.0 54.0 Q130.0 46.0 122.0 46.0 Q130.0 46.0 130.0 38.0 Z"/><path d="M244.0 27.0 Q244.0 34.0 251.0 34.0 Q244.0 34.0 244.0 41.0 Q244.0 34.0 237.0 34.0 Q244.0 34.0 244.0 27.0 Z"/>
+  </g>
+  <g data-layer="yellow">
+    <ellipse cx="268" cy="90" rx="10" ry="30" fill="#FFF6DC" stroke="#6B5666" stroke-width="3.2"/>
+    <ellipse cx="268" cy="94" rx="4.6" ry="20" fill="#FFE29A"/>
+    <ellipse cx="297" cy="88" rx="10" ry="30" fill="#FFF6DC" stroke="#6B5666" stroke-width="3.2" transform="rotate(7 297 88)"/>
+    <ellipse cx="297" cy="92" rx="4.6" ry="20" fill="#FFE29A" transform="rotate(7 297 92)"/>
+    <ellipse cx="263" cy="194" rx="13" ry="8" fill="#FFF6DC" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="301" cy="194" rx="13" ry="8" fill="#FFF6DC" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="282" cy="144" rx="42" ry="38" fill="#FFF6DC" stroke="#6B5666" stroke-width="3.2"/>
+    <ellipse cx="240" cy="162" rx="10" ry="8" fill="#FFF6DC" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="324" cy="160" rx="10" ry="8" fill="#FFF6DC" stroke="#6B5666" stroke-width="3"/>
+    <circle cx="268" cy="144" r="5.2" fill="#5B4757"/><circle cx="266.5" cy="142.2" r="1.8" fill="#FFFFFF"/>
+    <circle cx="296" cy="144" r="5.2" fill="#5B4757"/><circle cx="294.5" cy="142.2" r="1.8" fill="#FFFFFF"/>
+    <ellipse cx="254" cy="157" rx="7.5" ry="4.2" fill="#FFB7CB" opacity=".85"/>
+    <ellipse cx="310" cy="157" rx="7.5" ry="4.2" fill="#FFB7CB" opacity=".85"/>
+    <path d="M275 155 q7 10 14 0 z" fill="#F58FB0" stroke="#6B5666" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <g data-layer="sky">
+    <path d="M42 120 L45 82 Q46 78 50 81 L76 100 Z" fill="#FFFFFF" stroke="#6B5666" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M51 108 L53 90 L66 100 Z" fill="#BFE4FF"/>
+    <path d="M118 120 L115 82 Q114 78 110 81 L84 100 Z" fill="#FFFFFF" stroke="#6B5666" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M109 108 L107 90 L94 100 Z" fill="#BFE4FF"/>
+    <ellipse cx="62" cy="192" rx="13" ry="8" fill="#FFFFFF" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="98" cy="192" rx="13" ry="8" fill="#FFFFFF" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="80" cy="142" rx="42" ry="38" fill="#FFFFFF" stroke="#6B5666" stroke-width="3.2"/>
+    <ellipse cx="38" cy="162" rx="9.5" ry="7.5" fill="#FFFFFF" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="122" cy="160" rx="9.5" ry="7.5" fill="#FFFFFF" stroke="#6B5666" stroke-width="3"/>
+    <path d="M34 142 L23 139 M35 150 L24 151 M126 142 L137 139 M125 150 L136 151" stroke="#6B5666" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+    <circle cx="66" cy="142" r="5.2" fill="#5B4757"/><circle cx="64.5" cy="140.2" r="1.8" fill="#FFFFFF"/>
+    <circle cx="94" cy="142" r="5.2" fill="#5B4757"/><circle cx="92.5" cy="140.2" r="1.8" fill="#FFFFFF"/>
+    <ellipse cx="52" cy="155" rx="8" ry="4.2" fill="#FFB7CB" opacity=".85"/>
+    <ellipse cx="108" cy="155" rx="8" ry="4.2" fill="#FFB7CB" opacity=".85"/>
+    <path d="M72 152 q4 5 8 0 q4 5 8 0" fill="none" stroke="#6B5666" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <g data-layer="pink">
+    <circle cx="148" cy="110" r="15" fill="#FFFBFD" stroke="#6B5666" stroke-width="3.2"/>
+    <circle cx="148" cy="111" r="7.5" fill="#FFD3E3"/>
+    <circle cx="214" cy="110" r="15" fill="#FFFBFD" stroke="#6B5666" stroke-width="3.2"/>
+    <circle cx="214" cy="111" r="7.5" fill="#FFD3E3"/>
+    <ellipse cx="159" cy="198" rx="14" ry="9" fill="#FFFBFD" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="203" cy="198" rx="14" ry="9" fill="#FFFBFD" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="181" cy="148" rx="50" ry="46" fill="#FFFBFD" stroke="#6B5666" stroke-width="3.4"/>
+    <ellipse cx="130" cy="170" rx="11" ry="8.5" fill="#FFFBFD" stroke="#6B5666" stroke-width="3"/>
+    <ellipse cx="232" cy="168" rx="11" ry="8.5" fill="#FFFBFD" stroke="#6B5666" stroke-width="3"/>
+    <circle cx="165" cy="146" r="5.4" fill="#5B4757"/><circle cx="163.4" cy="144.1" r="1.9" fill="#FFFFFF"/>
+    <circle cx="197" cy="146" r="5.4" fill="#5B4757"/><circle cx="195.4" cy="144.1" r="1.9" fill="#FFFFFF"/>
+    <ellipse cx="147" cy="160" rx="9" ry="4.5" fill="#FFB7CB" opacity=".85"/>
+    <ellipse cx="215" cy="160" rx="9" ry="4.5" fill="#FFB7CB" opacity=".85"/>
+    <path d="M174 156 q7 10 14 0 z" fill="#F58FB0" stroke="#6B5666" stroke-width="2.2" stroke-linejoin="round"/>
+  </g>
+  <g data-layer="ribbon">
+    <path d="M40 170 Q80 158 120 170 L129 188 Q118 198 107 190 Q96 199 85 191 Q74 200 63 191 Q52 199 41 190 Q30 198 21 188 Z" fill="#CFEBFF" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M42 178 Q80 168 118 178" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M128 180 Q181 166 234 180 L244 200 Q231 211 218 202 Q205 212 192 203 Q181 212 170 203 Q157 212 144 202 Q131 211 118 200 Z" fill="#FFD3E3" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M132 192 Q181 180 230 192" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <path d="M242 172 Q282 160 322 172 L331 190 Q320 200 309 192 Q298 201 287 193 Q276 202 265 193 Q254 201 243 192 Q232 200 223 190 Z" fill="#FFE6A6" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M244 181 Q282 171 320 181" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+    <g transform="translate(56 99) rotate(-18) scale(0.92)"><path d="M-2 0 C-10 -13 -27 -15 -29 -3 C-30 8 -13 11 -2 2 Z" fill="#9DD9FF" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/><path d="M2 0 C10 -13 27 -15 29 -3 C30 8 13 11 2 2 Z" fill="#9DD9FF" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/><path d="M-11 -6 C-15 -10 -21 -10 -23 -5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><path d="M11 -6 C15 -10 21 -10 23 -5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="0" cy="0" r="6.8" fill="#6FBEFF" stroke="#6B5666" stroke-width="2.8"/><path d="M0 3.4 C-4.4 -0.8 -4.4 -4.8 0 -5.6 C4.4 -4.8 4.4 -0.8 0 3.4 Z" fill="#FFFFFF" stroke="#6FBEFF" stroke-width="1.3"/></g>
+    <g transform="translate(212 102) rotate(16) scale(0.92)"><path d="M-2 0 C-10 -13 -27 -15 -29 -3 C-30 8 -13 11 -2 2 Z" fill="#FFB3D2" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/><path d="M2 0 C10 -13 27 -15 29 -3 C30 8 13 11 2 2 Z" fill="#FFB3D2" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/><path d="M-11 -6 C-15 -10 -21 -10 -23 -5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><path d="M11 -6 C15 -10 21 -10 23 -5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="0" cy="0" r="6.8" fill="#FF8FBE" stroke="#6B5666" stroke-width="2.8"/><path d="M0 3.4 C-4.4 -0.8 -4.4 -4.8 0 -5.6 C4.4 -4.8 4.4 -0.8 0 3.4 Z" fill="#FFFFFF" stroke="#FF8FBE" stroke-width="1.3"/></g>
+    <g transform="translate(282 117) rotate(-3) scale(0.92)"><path d="M-2 0 C-10 -13 -27 -15 -29 -3 C-30 8 -13 11 -2 2 Z" fill="#FFDF85" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/><path d="M2 0 C10 -13 27 -15 29 -3 C30 8 13 11 2 2 Z" fill="#FFDF85" stroke="#6B5666" stroke-width="3" stroke-linejoin="round"/><path d="M-11 -6 C-15 -10 -21 -10 -23 -5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><path d="M11 -6 C15 -10 21 -10 23 -5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity=".85"/><circle cx="0" cy="0" r="6.8" fill="#FFC94D" stroke="#6B5666" stroke-width="2.8"/><path d="M0 3.4 C-4.4 -0.8 -4.4 -4.8 0 -5.6 C4.4 -4.8 4.4 -0.8 0 3.4 Z" fill="#FFFFFF" stroke="#FFC94D" stroke-width="1.3"/></g>
+    <path d="M181.0 182.0 L183.1 187.1 L188.6 187.5 L184.4 191.1 L185.7 196.5 L181.0 193.6 L176.3 196.5 L177.6 191.1 L173.4 187.5 L178.9 187.1 Z" fill="#FFFFFF" opacity=".95"/>
+    <path d="M80.0 175.0 L81.8 179.5 L86.7 179.8 L82.9 183.0 L84.1 187.7 L80.0 185.1 L75.9 187.7 L77.1 183.0 L73.3 179.8 L78.2 179.5 Z" fill="#FFFFFF" opacity=".95"/>
+    <path d="M282.0 176.0 L283.8 180.5 L288.7 180.8 L284.9 184.0 L286.1 188.7 L282.0 186.1 L277.9 188.7 L279.1 184.0 L275.3 180.8 L280.2 180.5 Z" fill="#FFFFFF" opacity=".95"/>
+  </g>
+  <g data-layer="wand">
+    <g transform="translate(46 168) rotate(-24)"><rect x="-2.6" y="-50" width="5.2" height="52" rx="2.6" fill="#FFE08A" stroke="#6B5666" stroke-width="2.4"/><path d="M-11 -68 q-9 -7 -14 -3 q5 8 14 7 Z" fill="#FFFFFF" stroke="#6B5666" stroke-width="2" stroke-linejoin="round"/><path d="M11 -68 q9 -7 14 -3 q-5 8 -14 7 Z" fill="#FFFFFF" stroke="#6B5666" stroke-width="2" stroke-linejoin="round"/><path d="M0.0 -76.5 L3.9 -67.3 L13.8 -66.5 L6.3 -60.0 L8.5 -50.3 L0.0 -55.4 L-8.5 -50.3 L-6.3 -60.0 L-13.8 -66.5 L-3.9 -67.3 Z" fill="#FFF3B0" stroke="#6B5666" stroke-width="2.6" stroke-linejoin="round"/><circle cx="0" cy="-62" r="3.8" fill="#FF9BC2" stroke="#6B5666" stroke-width="1.6"/><circle cx="-2.2" cy="-35" r="2.6" fill="#FFFFFF" stroke="#6B5666" stroke-width="1.4"/></g>
+    <g transform="translate(230 172) rotate(26)"><rect x="-2.6" y="-50" width="5.2" height="52" rx="2.6" fill="#FFE08A" stroke="#6B5666" stroke-width="2.4"/><path d="M-11 -68 q-9 -7 -14 -3 q5 8 14 7 Z" fill="#FFFFFF" stroke="#6B5666" stroke-width="2" stroke-linejoin="round"/><path d="M11 -68 q9 -7 14 -3 q-5 8 -14 7 Z" fill="#FFFFFF" stroke="#6B5666" stroke-width="2" stroke-linejoin="round"/><path d="M0.0 -76.5 L3.9 -67.3 L13.8 -66.5 L6.3 -60.0 L8.5 -50.3 L0.0 -55.4 L-8.5 -50.3 L-6.3 -60.0 L-13.8 -66.5 L-3.9 -67.3 Z" fill="#FFF3B0" stroke="#6B5666" stroke-width="2.6" stroke-linejoin="round"/><circle cx="0" cy="-62" r="3.8" fill="#FF9BC2" stroke="#6B5666" stroke-width="1.6"/><circle cx="-2.2" cy="-35" r="2.6" fill="#FFFFFF" stroke="#6B5666" stroke-width="1.4"/></g>
+    <g transform="translate(320 166) rotate(22)"><rect x="-2.6" y="-50" width="5.2" height="52" rx="2.6" fill="#FFE08A" stroke="#6B5666" stroke-width="2.4"/><path d="M-11 -68 q-9 -7 -14 -3 q5 8 14 7 Z" fill="#FFFFFF" stroke="#6B5666" stroke-width="2" stroke-linejoin="round"/><path d="M11 -68 q9 -7 14 -3 q-5 8 -14 7 Z" fill="#FFFFFF" stroke="#6B5666" stroke-width="2" stroke-linejoin="round"/><path d="M0.0 -76.5 L3.9 -67.3 L13.8 -66.5 L6.3 -60.0 L8.5 -50.3 L0.0 -55.4 L-8.5 -50.3 L-6.3 -60.0 L-13.8 -66.5 L-3.9 -67.3 Z" fill="#FFF3B0" stroke="#6B5666" stroke-width="2.6" stroke-linejoin="round"/><circle cx="0" cy="-62" r="3.8" fill="#FF9BC2" stroke="#6B5666" stroke-width="1.6"/><circle cx="-2.2" cy="-35" r="2.6" fill="#FFFFFF" stroke="#6B5666" stroke-width="1.4"/></g>
+  </g>
+  <g data-layer="complete">
+    <path d="M166 92 L170 74 L181 85 L192 74 L196 92 Z" fill="#FFE28A" stroke="#6B5666" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle cx="181" cy="83" r="3.2" fill="#FF8FBE" stroke="#6B5666" stroke-width="1.4"/>
+    <circle cx="171" cy="89" r="2.2" fill="#9DD9FF"/><circle cx="191" cy="89" r="2.2" fill="#9DD9FF"/>
+    <g fill="#FFF6C2"><path class="twk" d="M36.0 28.0 Q36.0 38.0 46.0 38.0 Q36.0 38.0 36.0 48.0 Q36.0 38.0 26.0 38.0 Q36.0 38.0 36.0 28.0 Z"/><path class="twk d1" d="M86.0 18.0 Q86.0 24.0 92.0 24.0 Q86.0 24.0 86.0 30.0 Q86.0 24.0 80.0 24.0 Q86.0 24.0 86.0 18.0 Z"/><path class="twk d2" d="M150.0 13.0 Q150.0 22.0 159.0 22.0 Q150.0 22.0 150.0 31.0 Q150.0 22.0 141.0 22.0 Q150.0 22.0 150.0 13.0 Z"/><path class="twk d3" d="M222.0 13.0 Q222.0 20.0 229.0 20.0 Q222.0 20.0 222.0 27.0 Q222.0 20.0 215.0 20.0 Q222.0 20.0 222.0 13.0 Z"/><path class="twk d1" d="M282.0 16.0 Q282.0 26.0 292.0 26.0 Q282.0 26.0 282.0 36.0 Q282.0 26.0 272.0 26.0 Q282.0 26.0 282.0 16.0 Z"/><path class="twk" d="M332.0 37.0 Q332.0 44.0 339.0 44.0 Q332.0 44.0 332.0 51.0 Q332.0 44.0 325.0 44.0 Q332.0 44.0 332.0 37.0 Z"/><path class="twk d2" d="M348.0 96.0 Q348.0 104.0 356.0 104.0 Q348.0 104.0 348.0 112.0 Q348.0 104.0 340.0 104.0 Q348.0 104.0 348.0 96.0 Z"/><path class="twk d3" d="M350.0 162.0 Q350.0 168.0 356.0 168.0 Q350.0 168.0 350.0 174.0 Q350.0 168.0 344.0 168.0 Q350.0 168.0 350.0 162.0 Z"/><path class="twk d1" d="M338.0 191.0 Q338.0 198.0 345.0 198.0 Q338.0 198.0 338.0 205.0 Q338.0 198.0 331.0 198.0 Q338.0 198.0 338.0 191.0 Z"/><path class="twk" d="M20.0 172.0 Q20.0 180.0 28.0 180.0 Q20.0 180.0 20.0 188.0 Q20.0 180.0 12.0 180.0 Q20.0 180.0 20.0 172.0 Z"/><path class="twk d2" d="M12.0 104.0 Q12.0 110.0 18.0 110.0 Q12.0 110.0 12.0 116.0 Q12.0 110.0 6.0 110.0 Q12.0 110.0 12.0 104.0 Z"/><path class="twk d3" d="M24.0 61.0 Q24.0 66.0 29.0 66.0 Q24.0 66.0 24.0 71.0 Q24.0 66.0 19.0 66.0 Q24.0 66.0 24.0 61.0 Z"/></g>
+    <g fill="#FFE28A">
+      <path class="twk d2" d="M110.0 44.0 Q110.0 52.0 118.0 52.0 Q110.0 52.0 110.0 60.0 Q110.0 52.0 102.0 52.0 Q110.0 52.0 110.0 44.0 Z"/><path class="twk d3" d="M252.0 48.0 Q252.0 56.0 260.0 56.0 Q252.0 56.0 252.0 64.0 Q252.0 56.0 244.0 56.0 Q252.0 56.0 252.0 48.0 Z"/>
+    </g>
+    <g fill="#FFA9CC" stroke="#6B5666" stroke-width="1.6" stroke-linejoin="round">
+      <path class="twk d1" d="M124.0 49.0 C113.5 41.3 117.0 32.9 124.0 38.9 C131.0 32.9 134.5 41.3 124.0 49.0 Z"/><path class="twk" d="M240.0 47.0 C229.5 39.3 233.0 30.9 240.0 36.9 C247.0 30.9 250.5 39.3 240.0 47.0 Z"/><path class="twk d3" d="M34.0 152.0 C25.0 145.4 28.0 138.2 34.0 143.3 C40.0 138.2 43.0 145.4 34.0 152.0 Z"/><path class="twk d2" d="M330.0 82.0 C321.0 75.4 324.0 68.2 330.0 73.3 C336.0 68.2 339.0 75.4 330.0 82.0 Z"/>
+    </g>
+    <g fill="#FFFFFF" opacity=".95">
+      <circle class="twk" cx="64" cy="34" r="3"/><circle class="twk d2" cx="196" cy="36" r="2.6"/><circle class="twk d1" cx="312" cy="64" r="2.8"/><circle class="twk d3" cx="344" cy="132" r="2.6"/><circle class="twk d1" cx="8" cy="152" r="2.4"/>
+    </g>
+  </g>
+</svg>
+          </div>
+          <div class="rc-badge" id="rc-badge" hidden>✨ 완성! ✨</div>
+        </div>
+        <div class="rc-status" id="rc-status">아직 시작 전! 하루를 채우면 핑크 친구가 나타나요 🎀</div>
+        <div class="rc-wallet">
+          <div class="rc-wallet-row">
+            <div><small>받을 용돈 (미지급)</small><b id="rc-unpaid">0원</b></div>
+            <button type="button" class="rc-pay" id="rc-pay-btn" disabled>지급 완료</button>
+          </div>
+          <div class="rc-wallet-row small">
+            <div><small>누적 받은 용돈</small><b id="rc-paid">0원</b></div>
+          </div>
+        </div>
+        <div class="rc-ledger" id="rc-ledger"></div>
+      </section>
+
+    </div>
+    <div class="dash-col col-b">
+
+      <!-- Weekly schedule board -->
+      <section class="dc-card" id="card-schedule" aria-label="이번 주 일정">
+        <div class="dc-head">
+          <h2 class="dc-title">📅 이번 주 일정</h2>
+          <span class="dc-sub" id="sch-range">12/25 ~ 12/31</span>
+          <button type="button" class="mini-btn" id="sch-add-toggle" aria-expanded="false">＋ 일정 추가</button>
+        </div>
+        <div class="sch-add" id="sch-add" hidden>
+          <input type="date" id="sch-date" aria-label="날짜">
+          <input type="text" id="sch-time" placeholder="시간 (예: 15:00)" maxlength="16" aria-label="시간">
+          <input type="text" id="sch-text" placeholder="일정 내용" maxlength="34" aria-label="일정 내용">
+          <label><input type="checkbox" id="sch-weekly"> 매주 반복</label>
+          <button type="button" class="mini-btn primary" id="sch-add-btn">추가</button>
+        </div>
+        <div class="sch-list" id="sch-list"></div>
+        <div class="sch-regular" id="sch-regular"></div>
+      </section>
+
+
+    </div>
+    <div class="dash-col col-c">
+
+      <!-- One-touch request mailbox -->
+      <section class="dc-card" id="card-req" aria-label="원터치 요청함">
+        <div class="dc-head">
+          <h2 class="dc-title">📮 미니 우체통</h2>
+          <span class="badge mint" id="req-pending">없음</span>
+        </div>
+        <div class="req-quick" id="req-quick">
+          <button type="button" data-req-emoji="✏️" data-req-text="숙제 끝!">✏️ 숙제 끝!</button>
+          <button type="button" data-req-emoji="🍙" data-req-text="배고파요">🍙 배고파요</button>
+          <button type="button" data-req-emoji="🎒" data-req-text="준비물 필요해요">🎒 준비물 필요해요</button>
+          <button type="button" data-req-emoji="📞" data-req-text="전화해 주세요">📞 전화해 주세요</button>
+        </div>
+        <form class="req-form" id="req-form" autocomplete="off">
+          <input type="text" id="req-input" placeholder="엄마께 한 줄 요청…" maxlength="60" aria-label="요청 내용">
+          <button type="submit" class="mini-btn primary">보내기</button>
+        </form>
+        <div class="req-list" id="req-list"></div>
+      </section>
+
+      <!-- Quick links to today's tabs -->
+      <section class="dc-card" id="card-quick" aria-label="오늘의 하루 바로가기">
+        <div class="dc-head">
+          <h2 class="dc-title">🌸 오늘의 하루</h2>
+        </div>
+        <div class="qr-line"><span>오늘 루틴 달성률</span><b id="qr-count">0 / 19</b></div>
+        <div class="progress-bar"><div class="progress-fill" id="qr-fill" style="width:0%"></div></div>
+        <div class="quick-grid">
+          <button type="button" data-goto-tab="routine">✅ 오늘 루틴</button>
+          <button type="button" data-goto-tab="news">📰 오늘의 신문</button>
+          <button type="button" data-goto-tab="vocab">📚 단어장</button>
+          <button type="button" data-goto-tab="speak">📞 10분 영어</button>
+        </div>
+      </section>
+
+      <!-- D-Day / D+ board -->
+      <section class="dc-card" id="card-dday" aria-label="D-Day 보드">
+        <div class="dc-head">
+          <h2 class="dc-title">⏳ D-Day · 기념일</h2>
+          <button type="button" class="mini-btn" id="dd-add-toggle" aria-expanded="false">＋ 추가</button>
+        </div>
+        <div class="dd-add" id="dd-add" hidden>
+          <select id="dd-emoji" aria-label="이모지">
+            <option>🎄</option><option>✈️</option><option>⚽</option><option>🏫</option><option>🎂</option><option>🎉</option><option>📚</option><option>🎵</option><option>💖</option><option>📌</option>
+          </select>
+          <input type="text" id="dd-label" placeholder="이름 (예: 생일)" maxlength="24" aria-label="이름">
+          <input type="date" id="dd-date" aria-label="날짜">
+          <button type="button" class="mini-btn primary" id="dd-add-btn">추가</button>
+        </div>
+        <div class="dd-list" id="dd-list"></div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<main class="wrap" id="tabs-view">
   <section class="hero">
     <div class="date-nav">
       <button type="button" class="date-btn" id="prev-day" aria-label="이전 날짜">‹</button>
@@ -272,7 +910,7 @@
     </div>
     <div class="hero-top">
       <h1>다혜의 하루</h1>
-      <span class="sync-pill" id="sync-pill" data-state="connecting" role="status" aria-live="polite" title="실시간 연결을 준비하고 있어요"><span class="dot"></span><span id="sync-text">연결 중…</span></span>
+      <span class="sync-pill" id="sync-pill" data-state="connecting" role="status" aria-live="polite" title="실시간 연결을 준비하고 있어요"><span class="dot"></span><span id="sync-text" class="sync-text">연결 중…</span></span>
     </div>
     <div class="quote">“시계는 살 수 있지만, 시간은 살 수 없다.”</div>
     <div class="progress-wrap">
@@ -729,6 +1367,7 @@
       localStorage.setItem(k, next ? '1' : '0');
       pushWrite('checks', k, next);
       renderDate();
+      if (next) maybeAutoCompleteToday();
     });
   });
   document.getElementById('reset-today').addEventListener('click', () => {
@@ -749,12 +1388,12 @@
     e.currentTarget.textContent = quizMode ? '👀 뜻 가리기 퀴즈 ON' : '🙈 뜻 가리기 퀴즈 OFF';
     renderVocab();
   });
+  function activateTab(t) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
+  }
   document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const t = btn.dataset.tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
-    });
+    btn.addEventListener('click', () => activateTab(btn.dataset.tab));
   });
 
   /* ================= Real-time sync (Firebase Realtime Database REST + EventSource) =================
@@ -766,7 +1405,9 @@
   =============================================================================== */
   const FB_BASE = 'https://dahye-day-default-rtdb.firebaseio.com/dahye-day/v1';
   const LS_OUTBOX = 'dahye_sync_outbox';
-  const REMOTE = { checks: {}, vocab: {}, content: {}, meta: {} };
+  const REMOTE = { checks: {}, vocab: {}, content: {}, meta: {}, allowance: {}, schedule: {}, ddays: {}, requests: {} };
+  const DASH_NODES = ['allowance', 'schedule', 'ddays', 'requests'];
+  const REMOTE_LOADED = { allowance: false, schedule: false, ddays: false, requests: false };
 
   const SYNC = {
     es: null,
@@ -812,20 +1453,20 @@
   SYNC.outbox = loadOutbox();
 
   function setSyncState(state, mode) {
-    const pill = document.getElementById('sync-pill');
-    const label = document.getElementById('sync-text');
-    if (!pill || !label) return;
-    pill.setAttribute('data-state', state);
+    const pills = document.querySelectorAll('.sync-pill');
+    const labels = document.querySelectorAll('.sync-pill .sync-text');
+    if (!pills.length) return;
+    let text = '오프라인 저장';
+    let title = '지금은 이 기기에만 저장되고, 연결되면 자동으로 맞춰져요';
     if (state === 'live') {
-      label.textContent = (mode === 'poll') ? '연결됨' : '실시간 연결됨';
-      pill.title = '다혜·엄마 기기와 실시간으로 이어져 있어요';
+      text = (mode === 'poll') ? '연결됨' : '실시간 연결됨';
+      title = '다혜·엄마 기기와 실시간으로 이어져 있어요';
     } else if (state === 'connecting') {
-      label.textContent = '연결 중…';
-      pill.title = '실시간 연결을 준비하고 있어요';
-    } else {
-      label.textContent = '오프라인 저장';
-      pill.title = '지금은 이 기기에만 저장되고, 연결되면 자동으로 맞춰져요';
+      text = '연결 중…';
+      title = '실시간 연결을 준비하고 있어요';
     }
+    pills.forEach(function (pill) { pill.setAttribute('data-state', state); pill.title = title; });
+    labels.forEach(function (label) { label.textContent = text; });
   }
 
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -836,6 +1477,10 @@
     REMOTE.vocab = isObj(d.vocab) ? d.vocab : {};
     REMOTE.content = isObj(d.content) ? d.content : {};
     REMOTE.meta = isObj(d.meta) ? d.meta : {};
+    DASH_NODES.forEach(function (n) {
+      REMOTE[n] = isObj(d[n]) ? d[n] : {};
+      REMOTE_LOADED[n] = true;
+    });
   }
   function getAt(segs) {
     let cur = REMOTE;
@@ -848,7 +1493,8 @@
   function setAt(segs, data) {
     if (!segs.length) { resetRemote(data); return; }
     const node = segs[0];
-    if (node !== 'checks' && node !== 'vocab' && node !== 'content' && node !== 'meta') return;
+    if (node !== 'checks' && node !== 'vocab' && node !== 'content' && node !== 'meta' && DASH_NODES.indexOf(node) < 0) return;
+    if (DASH_NODES.indexOf(node) >= 0) REMOTE_LOADED[node] = true;
     if (segs.length === 1) {
       REMOTE[node] = isObj(data) ? data : {};
       return;
@@ -892,6 +1538,7 @@
 
   function reconcileFromRemote() {
     const now = Date.now();
+    structOutbox.forEach(function (op) { applyOpToState(op.path, op.method, op.body); });
     ['checks', 'vocab'].forEach(function (node) {
       const map = isObj(REMOTE[node]) ? REMOTE[node] : {};
       Object.keys(map).forEach(function (k) {
@@ -909,6 +1556,8 @@
     });
     renderDate();
     renderVocab();
+    renderDash();
+    saveDashCache();
   }
 
   function sendPatch(node, body) {
@@ -1016,6 +1665,7 @@
     applyEvent(kind, raw);
     if (firstLive) {
       flushOutbox();
+      flushStructOutbox();
       seedLocalIfNeeded();
     }
   }
@@ -1081,6 +1731,7 @@
       resetRemote(data);
       reconcileFromRemote();
       flushOutbox();
+      flushStructOutbox();
       if (firstLive) seedLocalIfNeeded();
       if (!SYNC.es && Date.now() >= SYNC.nextSseAt) connectSSE();
     } catch (e) {
@@ -1117,6 +1768,7 @@
     SYNC.nextSseAt = 0;
     connectSSE();
     startPolling();
+    flushStructOutbox();
   });
   window.addEventListener('offline', function () {
     closeSSE();
@@ -1127,8 +1779,798 @@
     markOffline();
   });
 
+  /* ================= Tablet Landscape Dashboard (Clock · Weekly Challenge · Schedule · D-Day · Requests) ================= */
+  const DEFAULT_SCHEDULE = {
+    days: {
+      '2026-12-25': { note: '크리스마스', items: {
+        'a_25_1': { time: '오전', text: '교회', emoji: '⛪' },
+        'a_25_2': { time: '11:00', text: '영어 스피킹', emoji: '📞' },
+        'a_25_3': { time: '14:00', text: '연극', emoji: '🎭' },
+        'a_25_4': { time: '19:00', text: '하윤이네 저녁', emoji: '🍽️' },
+        'a_25_5': { time: '15:00', text: '수학 (크리스마스 휴원)', emoji: '📚', off: true }
+      } },
+      '2026-12-27': { items: {
+        'a_27_1': { time: '오전', text: '교회', emoji: '⛪' },
+        'a_27_2': { time: '10:00', text: '영어 스피킹', emoji: '📞' },
+        'a_27_3': { time: '14:00', text: '친구들', emoji: '👭' }
+      } },
+      '2026-12-28': { items: {
+        'a_28_1': { time: '14:20~16:20', text: '배드민턴', emoji: '🏸' },
+        'a_28_2': { time: '17:00~21:20', text: '수학', emoji: '📚' }
+      } },
+      '2026-12-29': { items: {
+        'a_29_1': { time: '', text: '엄마랑 홍대 데이트', emoji: '💖' }
+      } },
+      '2026-12-30': { items: {
+        'a_30_1': { time: '15:00~17:00', text: '국어', emoji: '📖' },
+        'a_30_2': { time: '17:00~21:20', text: '수학', emoji: '📚' },
+        'a_30_3': { time: '22:00', text: '영어 스피킹', emoji: '📞' }
+      } },
+      '2026-12-31': { items: {
+        'a_31_1': { time: '16:00', text: '연말파티', emoji: '🎉' }
+      } }
+    },
+    regular: {
+      'g_1': { weekday: 5, time: '15:00', text: '수학' },
+      'g_2': { weekday: 3, time: '22:00', text: '영어 스피킹' },
+      'g_3': { weekday: 5, time: '22:00', text: '영어 스피킹' },
+      'g_4': { weekday: 0, time: '10:00', text: '영어 스피킹' }
+    }
+  };
+  const DEFAULT_DDAYS = {
+    d_christmas: { emoji: '🎄', label: '크리스마스', date: '2026-12-25', memo: '' },
+    d_tokyo: { emoji: '✈️', label: '도쿄 여행', date: '2027-01-17', memo: '' },
+    d_class: { emoji: '🏫', label: '5학년 2반 마지막까지', date: '2026-01-05', memo: '5학년 2반' },
+    d_soccer: { emoji: '⚽', label: '축구 시작한지', date: '2020-03-03', memo: '' }
+  };
+  const DEFAULT_ALLOWANCE = { goalDays: 6, amount: 3000, weeks: {} };
+
+  const LS_DASH_CACHE = 'dahye_dash_cache_v1';
+  const LS_STRUCT_OUTBOX = 'dahye_struct_outbox_v1';
+
+  function numOr(v, dflt) { const n = Number(v); return isFinite(n) && v !== null && v !== '' && v !== undefined ? n : dflt; }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function parseYmd(s) { const p = String(s || '').split('-').map(Number); return new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1); }
+  function weekStartOf(d) { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const wd = (t.getDay() + 6) % 7; t.setDate(t.getDate() - wd); return fmt(t); }
+  function formatWon(n) { return Number(n || 0).toLocaleString('ko-KR') + '원'; }
+  function toast(msg) {
+    const t = document.getElementById('web-toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('on'); }, 3000);
+  }
+
+  function curAllowance() {
+    const a = REMOTE_LOADED.allowance ? REMOTE.allowance : null;
+    if (!isObj(a)) return { goalDays: DEFAULT_ALLOWANCE.goalDays, amount: DEFAULT_ALLOWANCE.amount, weeks: {} };
+    return {
+      goalDays: Math.max(1, Math.min(7, Math.round(numOr(a.goalDays, DEFAULT_ALLOWANCE.goalDays)))),
+      amount: Math.max(0, Math.round(numOr(a.amount, DEFAULT_ALLOWANCE.amount))),
+      weeks: isObj(a.weeks) ? a.weeks : {}
+    };
+  }
+  function curSchedule() { return REMOTE_LOADED.schedule ? (isObj(REMOTE.schedule) ? REMOTE.schedule : {}) : DEFAULT_SCHEDULE; }
+  function curDdays() { return REMOTE_LOADED.ddays ? (isObj(REMOTE.ddays) ? REMOTE.ddays : {}) : DEFAULT_DDAYS; }
+  function curRequests() { return REMOTE_LOADED.requests && isObj(REMOTE.requests) ? REMOTE.requests : {}; }
+
+  function saveDashCache() {
+    try {
+      const o = {};
+      DASH_NODES.forEach(function (n) { if (REMOTE_LOADED[n]) o[n] = REMOTE[n]; });
+      localStorage.setItem(LS_DASH_CACHE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function loadDashCache() {
+    try {
+      const o = JSON.parse(localStorage.getItem(LS_DASH_CACHE) || 'null');
+      if (isObj(o)) DASH_NODES.forEach(function (n) {
+        if (o[n] !== undefined) { REMOTE[n] = isObj(o[n]) ? o[n] : {}; REMOTE_LOADED[n] = true; }
+      });
+    } catch (e) {}
+  }
+
+  /* ---- structured node writes (allowance / schedule / ddays / requests) ---- */
+  let structOutbox = [];
+  try {
+    const so = JSON.parse(localStorage.getItem(LS_STRUCT_OUTBOX) || '[]');
+    if (Array.isArray(so)) structOutbox = so.filter(function (op) { return op && typeof op.path === 'string' && op.method; });
+  } catch (e) { structOutbox = []; }
+  function saveStructOutbox() { try { localStorage.setItem(LS_STRUCT_OUTBOX, JSON.stringify(structOutbox)); } catch (e) {} }
+  function queueStructOp(method, path, body) {
+    structOutbox.push({ method: method, path: path, body: body === undefined ? null : body });
+    saveStructOutbox();
+  }
+  function fbUrl(path) {
+    return FB_BASE + '/' + String(path).split('/').filter(Boolean).map(encodeURIComponent).join('/') + '.json';
+  }
+  function sendStruct(method, path, body) {
+    const opt = { method: method, headers: { 'Content-Type': 'application/json' } };
+    if (method !== 'DELETE' && body !== undefined && body !== null) opt.body = JSON.stringify(body);
+    return fetch(fbUrl(path), opt).then(function (res) {
+      if (!res.ok) throw new Error('Firebase HTTP ' + res.status);
+      return res;
+    });
+  }
+  function applyOpToState(path, method, body) {
+    const segs = String(path || '').split('/').filter(Boolean);
+    if (!segs.length) return;
+    const node = segs[0];
+    if (DASH_NODES.indexOf(node) < 0) return;
+    const rest = segs.slice(1);
+    if (method === 'PUT') { setAt(segs, body === undefined ? null : body); REMOTE_LOADED[node] = true; return; }
+    if (method === 'DELETE') { setAt(segs, null); REMOTE_LOADED[node] = true; return; }
+    // PATCH
+    if (!isObj(REMOTE[node])) REMOTE[node] = {};
+    let cur = REMOTE[node];
+    if (rest.length) {
+      for (let i = 0; i < rest.length - 1; i++) {
+        const k = rest[i];
+        if (!isObj(cur[k])) {
+          if (body === null || body === undefined) return;
+          cur[k] = {};
+        }
+        cur = cur[k];
+      }
+      const last = rest[rest.length - 1];
+      if (body === null || body === undefined) { delete cur[last]; REMOTE_LOADED[node] = true; return; }
+      if (!isObj(cur[last])) cur[last] = {};
+      cur = cur[last];
+    }
+    if (!isObj(body)) return;
+    Object.keys(body).forEach(function (k) {
+      if (body[k] === null || body[k] === undefined) delete cur[k];
+      else cur[k] = body[k];
+    });
+    REMOTE_LOADED[node] = true;
+  }
+  function doStructOp(method, path, body) {
+    applyOpToState(path, method, body);
+    renderDash();
+    if (structOutbox.length) { queueStructOp(method, path, body); flushStructOutbox(); return; }
+    sendStruct(method, path, body).catch(function () { queueStructOp(method, path, body); });
+  }
+  let flushingStruct = false;
+  async function flushStructOutbox() {
+    if (flushingStruct || !structOutbox.length) return;
+    flushingStruct = true;
+    try {
+      while (structOutbox.length) {
+        const op = structOutbox[0];
+        try { await sendStruct(op.method, op.path, op.body); }
+        catch (e) { return; }
+        structOutbox.shift();
+        saveStructOutbox();
+      }
+    } finally { flushingStruct = false; }
+  }
+
+  /* ---- clock + weather ---- */
+  let lastTickYmd = '';
+  function renderClockCard() {
+    const now = new Date();
+    const ymd = fmt(now);
+    const dow = daysKo[now.getDay()];
+    const tb = document.getElementById('tb-date');
+    if (tb) tb.textContent = ymd.replace(/-/g, '.') + ' ' + dow;
+    const cd = document.getElementById('clock-date');
+    if (cd) cd.textContent = ymd + ' ' + dow;
+    const h = now.getHours();
+    const greet = h < 5 ? '편안한 밤 보내, 다혜 ✨' : h < 12 ? '좋은 아침이에요, 다혜! ☀️' : h < 18 ? '좋은 오후예요, 다혜! 🎀' : h < 22 ? '좋은 저녁이에요, 다혜! 🌙' : '편안한 밤 보내, 다혜 ✨';
+    const cg = document.getElementById('clock-greet');
+    if (cg) cg.textContent = greet;
+    const info = getDayInfo(ymd);
+    const w = info && info.weather ? String(info.weather) : '';
+    const wt = document.getElementById('weather-text');
+    const mask = document.getElementById('weather-mask');
+    if (wt) { wt.textContent = w || '오늘 날씨 정보가 아직 없어요'; wt.title = w || ''; }
+    if (mask) mask.hidden = !(w && (w.indexOf('마스크') >= 0 || w.indexOf('나쁨') >= 0 || w.indexOf('미세먼지') >= 0));
+  }
+  function tickClock() {
+    const now = new Date();
+    const ct = document.getElementById('clock-time');
+    const cs = document.getElementById('clock-sec');
+    if (ct) ct.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    if (cs) cs.textContent = ':' + String(now.getSeconds()).padStart(2, '0');
+    const ymd = fmt(now);
+    if (ymd !== lastTickYmd) {
+      lastTickYmd = ymd;
+      renderClockCard();
+      renderDash();
+      if (typeof renderDate === 'function') renderDate();
+    }
+  }
+
+  /* ---- weekly 6-day challenge + allowance ---- */
+  function latchWeek(ws, amount) {
+    doStructOp('PATCH', 'allowance/weeks/' + ws, { completedAt: Date.now(), amount: amount, paid: false });
+  }
+  function renderReward() {
+    const a = curAllowance();
+    const today = new Date();
+    const todayY = fmt(today);
+    const ws = weekStartOf(today);
+    const week = isObj(a.weeks[ws]) ? a.weeks[ws] : {};
+    const days = isObj(week.days) ? week.days : {};
+    const goal = a.goalDays;
+    const amount = a.amount;
+    const start = parseYmd(ws);
+    const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+
+    let doneCount = 0;
+    let cells = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const ds = fmt(d);
+      const on = days[ds] === true;
+      if (on) doneCount++;
+      const locked = !!week.completedAt;
+      cells += '<button type="button" class="day' + (on ? ' on' : '') + (ds === todayY ? ' today' : '') + (locked ? ' locked' : '') + '" data-wday="' + ds + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + (locked ? ' disabled' : '') + ' title="' + (locked ? '완성된 주는 바꿀 수 없어요' : (on ? '완료 취소' : '이 날 완료 체크')) + '">' +
+        '<span class="dow">' + daysKo[d.getDay()] + '</span><span class="dnum">' + d.getDate() + '</span><span class="dmark">' + (on ? '✓' : '·') + '</span></button>';
+    }
+    document.getElementById('rc-days').innerHTML = cells;
+    document.getElementById('rc-count').textContent = doneCount + ' / ' + goal + '일';
+    document.getElementById('rc-week').textContent = (start.getMonth() + 1) + '/' + start.getDate() + '(' + daysKo[start.getDay()] + ') ~ ' + (end.getMonth() + 1) + '/' + end.getDate() + '(' + daysKo[end.getDay()] + ') · 이번 주';
+
+    // first time this week reaches the goal -> latch the reward automatically
+    if (doneCount > 0 && doneCount >= goal && !week.completedAt) { latchWeek(ws, amount); return; }
+    const completed = !!week.completedAt;
+
+    // character layers
+    const stage = Math.max(0, Math.min(6, doneCount));
+    const scene = document.getElementById('rc-scene');
+    scene.setAttribute('data-stage', String(stage));
+    scene.classList.toggle('complete', completed || doneCount >= goal);
+    scene.querySelectorAll('[data-layer]').forEach(function (g) {
+      const L = g.getAttribute('data-layer');
+      let on = false;
+      if (L === 'sketch') on = stage === 0;
+      else if (L === 'bgoff') on = stage < 4;
+      else if (L === 'bg') on = stage >= 4;
+      else if (L === 'pink') on = stage >= 1;
+      else if (L === 'sky') on = stage >= 2;
+      else if (L === 'yellow') on = stage >= 3;
+      else if (L === 'ribbon') on = stage >= 4;
+      else if (L === 'wand') on = stage >= 5;
+      else if (L === 'glow' || L === 'complete') on = completed || doneCount >= goal;
+      g.classList.toggle('on', on);
+    });
+    document.getElementById('rc-badge').hidden = !(completed || doneCount >= goal);
+
+    // status line
+    const st = document.getElementById('rc-status');
+    let stText = '';
+    if (completed) stText = '이번 주 완성! 용돈 +' + formatWon(numOr(week.amount, amount)) + ' 적립 🎉' + (week.paid ? ' (지급 완료 ✓)' : '');
+    else if (doneCount === 0) stText = goal + '일을 채우면 마법소녀 친구들이 완성돼요! 오늘부터 시작 🎀';
+    else if (doneCount === 1) stText = '1일 완성! 핑크 친구가 왔어요 ✨ (' + (goal - doneCount) + '일 더!)';
+    else if (doneCount === 2) stText = '2일 완성! 하늘 친구 합류 💙 (' + (goal - doneCount) + '일 더!)';
+    else if (doneCount === 3) stText = '3일 완성! 노랑 친구도 왔어요 💛 (' + (goal - doneCount) + '일 더!)';
+    else if (doneCount === 4) stText = '4일 완성! 파스텔 리본과 배경 완성 🎀 (' + (goal - doneCount) + '일 더!)';
+    else if (doneCount === 5) stText = '5일 완성! 별 요술봉 장착 🪄 (' + (goal - doneCount) + '일 남았어요!)';
+    else stText = '거의 다 왔어요! (' + (goal - doneCount) + '일 더!)';
+    st.textContent = stText;
+    st.classList.toggle('done', completed);
+
+    // wallet totals + ledger
+    const weekKeys = Object.keys(a.weeks || {}).filter(function (k) { return isObj(a.weeks[k]) && a.weeks[k].completedAt; });
+    let unpaid = 0, paidTotal = 0;
+    weekKeys.forEach(function (k) {
+      const w = a.weeks[k];
+      const amt = numOr(w.amount, amount);
+      if (w.paid) paidTotal += numOr(w.paidAmount, amt);
+      else unpaid += amt;
+    });
+    document.getElementById('rc-unpaid').textContent = formatWon(unpaid);
+    document.getElementById('rc-paid').textContent = formatWon(paidTotal);
+    const payBtn = document.getElementById('rc-pay-btn');
+    payBtn.disabled = !(unpaid > 0);
+    payBtn.textContent = unpaid > 0 ? '지급 완료' : '지급 완료';
+
+    const ledger = document.getElementById('rc-ledger');
+    if (!weekKeys.length) {
+      ledger.innerHTML = '<div class="rc-empty">아직 완성한 주가 없어요. ' + goal + '일 채우면 ' + formatWon(amount) + '을 받을 수 있어요!</div>';
+    } else {
+      ledger.innerHTML = weekKeys.sort().reverse().map(function (k) {
+        const w = a.weeks[k];
+        const s = parseYmd(k); const e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6);
+        const amt = numOr(w.paid ? w.paidAmount : w.amount, amount);
+        return '<div class="rc-ledger-row"><span class="wk">' + (s.getMonth() + 1) + '/' + s.getDate() + '~' + (e.getMonth() + 1) + '/' + e.getDate() + ' 주 · ' + formatWon(amt) + '</span>' +
+          '<span class="rc-chip ' + (w.paid ? 'paid' : 'wait') + '">' + (w.paid ? '지급 완료' : '미지급') + '</span></div>';
+      }).join('');
+    }
+  }
+
+  /* ---- weekly schedule board ---- */
+  function parseStartMin(t) {
+    if (!t) return null;
+    const s = String(t);
+    if (s.indexOf('오전') >= 0 && !/\d{1,2}:\d{2}/.test(s)) return 9 * 60;
+    if (s.indexOf('오후') >= 0 && !/\d{1,2}:\d{2}/.test(s)) return 13 * 60;
+    const m = s.match(/(\d{1,2}):(\d{2})/);
+    if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    return null;
+  }
+  function sortedItems(dayObj) {
+    const items = isObj(dayObj) && isObj(dayObj.items) ? dayObj.items : {};
+    return Object.keys(items).map(function (id) {
+      const it = isObj(items[id]) ? items[id] : {};
+      return Object.assign({ id: id, _start: parseStartMin(it.time) }, it);
+    }).sort(function (a, b) {
+      const sa = a._start == null ? -1 : a._start;
+      const sb = b._start == null ? -1 : b._start;
+      if (sa !== sb) return sa - sb;
+      return String(a.id).localeCompare(String(b.id));
+    });
+  }
+  function renderSchedule() {
+    const sch = curSchedule();
+    const daysObj = isObj(sch.days) ? sch.days : {};
+    const dates = Object.keys(daysObj).sort();
+    const now = new Date();
+    const todayY = fmt(now);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    let next = null;
+    for (let i = 0; i < dates.length && !next; i++) {
+      const ds = dates[i];
+      if (ds < todayY) continue;
+      const items = sortedItems(daysObj[ds]).filter(function (it) { return !it.off; });
+      if (ds === todayY) {
+        const it = items.find(function (x) { return x._start == null || x._start >= nowMin; });
+        if (it) next = { date: ds, id: it.id };
+      } else if (items.length) {
+        next = { date: ds, id: items[0].id };
+      }
+    }
+
+    let html = '';
+    dates.forEach(function (ds) {
+      const d = parseYmd(ds);
+      const dayObj = isObj(daysObj[ds]) ? daysObj[ds] : {};
+      const items = sortedItems(dayObj);
+      const isToday = ds === todayY;
+      const isNextDay = !!(next && next.date === ds && !isToday);
+      html += '<div class="sch-day' + (isToday ? ' today' : '') + (isNextDay ? ' next-day' : '') + '">' +
+        '<div class="sch-date"><b>' + (d.getMonth() + 1) + '/' + d.getDate() + '</b><span>' + daysKo[d.getDay()] + '</span>' +
+        (isToday ? '<em class="sch-tag today-tag">오늘</em>' : (isNextDay ? '<em class="sch-tag next-tag">다음</em>' : '')) +
+        (dayObj.note ? '<em class="sch-note">' + esc(dayObj.note) + '</em>' : '') +
+        '</div><div class="sch-items">';
+      if (!items.length) html += '<div class="sch-empty">일정 없음</div>';
+      items.forEach(function (it) {
+        const isNextItem = !!(next && next.date === ds && next.id === it.id);
+        html += '<div class="sch-item' + (isNextItem ? ' next-item' : '') + (it.off ? ' off' : '') + '">' +
+          (it.time || it.emoji ? '<span class="t">' + (it.emoji ? esc(it.emoji) + ' ' : '') + (it.time ? esc(it.time) : '') + '</span>' : '') +
+          '<span class="x">' + esc(it.text) + '</span>' +
+          (isNextItem ? '<span class="next-flag">다음</span>' : '') +
+          '<button type="button" class="del" data-del-sch="' + esc(ds) + '|' + esc(it.id) + '" aria-label="일정 삭제">×</button>' +
+          '</div>';
+      });
+      html += '</div></div>';
+    });
+    document.getElementById('sch-list').innerHTML = html || '<div class="empty-state">등록된 일정이 없어요. ＋ 일정 추가로 넣어 보세요!</div>';
+    const rangeEl = document.getElementById('sch-range');
+    if (dates.length) {
+      const a = parseYmd(dates[0]); const b = parseYmd(dates[dates.length - 1]);
+      rangeEl.textContent = (a.getMonth() + 1) + '/' + a.getDate() + ' ~ ' + (b.getMonth() + 1) + '/' + b.getDate();
+    } else rangeEl.textContent = '';
+
+    const reg = isObj(sch.regular) ? sch.regular : {};
+    const regItems = Object.keys(reg).map(function (id) { return Object.assign({ id: id }, reg[id]); })
+      .filter(function (x) { return x && x.text; })
+      .sort(function (a, b) { return ((numOr(a.weekday, 0)) - (numOr(b.weekday, 0))) || ((parseStartMin(a.time) || 0) - (parseStartMin(b.time) || 0)); });
+    const regHost = document.getElementById('sch-regular');
+    if (regItems.length) {
+      regHost.innerHTML = '<div class="reg-head">🔁 평소 고정 일정</div><div class="reg-list">' +
+        regItems.map(function (it) {
+          return '<span class="reg-item"><b>' + daysKo[numOr(it.weekday, 0)] + '</b> ' + (it.time ? esc(it.time) + ' ' : '') + esc(it.text) +
+            '<button type="button" class="del" data-del-reg="' + esc(it.id) + '" aria-label="고정 일정 삭제">×</button></span>';
+        }).join('') + '</div>';
+    } else regHost.innerHTML = '';
+  }
+
+  /* ---- D-Day / D+ board ---- */
+  function ddayInfo(dateStr) {
+    const target = parseYmd(dateStr);
+    const today = new Date();
+    const t0 = new Date(target.getFullYear(), target.getMonth(), target.getDate()).getTime();
+    const n0 = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+    const diff = Math.round((t0 - n0) / 86400000);
+    if (diff > 0) return { diff: diff, label: 'D-' + diff, cls: 'up' };
+    if (diff === 0) return { diff: 0, label: 'D-DAY', cls: 'day' };
+    return { diff: diff, label: 'D+' + Math.abs(diff), cls: 'past' };
+  }
+  function renderDdays() {
+    const map = curDdays();
+    const list = Object.keys(map).map(function (id) {
+      const v = isObj(map[id]) ? map[id] : {};
+      if (!v.date) return null;
+      return Object.assign({ id: id, info: ddayInfo(v.date) }, v);
+    }).filter(Boolean).sort(function (a, b) {
+      const ra = a.info.diff >= 0 ? 0 : 1, rb = b.info.diff >= 0 ? 0 : 1;
+      if (ra !== rb) return ra - rb;
+      if (a.info.diff >= 0) return a.info.diff - b.info.diff;
+      return b.info.diff - a.info.diff;
+    });
+    document.getElementById('dd-list').innerHTML = list.length ? list.map(function (it) {
+      const d = parseYmd(it.date);
+      return '<div class="dd-item ' + it.info.cls + '">' +
+        '<span class="dd-emoji" aria-hidden="true">' + esc(it.emoji || '📌') + '</span>' +
+        '<div class="dd-info"><b>' + esc(it.label || '기념일') + '</b><small>' + d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + (it.memo ? ' · ' + esc(it.memo) : '') + '</small></div>' +
+        '<span class="dd-badge ' + it.info.cls + '">' + it.info.label + '</span>' +
+        '<button type="button" class="del" data-del-dd="' + esc(it.id) + '" aria-label="D-Day 삭제">×</button>' +
+        '</div>';
+    }).join('') : '<div class="empty-state">기념일을 추가해 보세요!</div>';
+  }
+
+  /* ---- one-touch request mailbox ---- */
+  function fmtReqTime(ts) {
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '';
+    const today = new Date();
+    const sameDay = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate();
+    const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+    return sameDay ? '오늘 ' + hh + ':' + mm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hh + ':' + mm;
+  }
+  function renderRequests() {
+    const map = curRequests();
+    const list = Object.keys(map).map(function (id) {
+      const v = isObj(map[id]) ? map[id] : {};
+      return Object.assign({ id: id }, v);
+    }).filter(function (x) { return x.text; })
+      .sort(function (a, b) { return (numOr(b.at, 0)) - (numOr(a.at, 0)); });
+    const pending = list.filter(function (x) { return !x.done; });
+    const badge = document.getElementById('req-pending');
+    badge.textContent = pending.length ? pending.length + '개 기다려요' : '없음';
+    badge.className = 'badge ' + (pending.length ? 'coral' : 'mint');
+    const ordered = pending.concat(list.filter(function (x) { return x.done; })).slice(0, 30);
+    document.getElementById('req-list').innerHTML = ordered.length ? ordered.map(function (it) {
+      return '<div class="req-item' + (it.done ? ' done' : '') + '">' +
+        '<span class="req-emoji" aria-hidden="true">' + esc(it.emoji || '💬') + '</span>' +
+        '<div class="req-body"><b>' + esc(it.text) + '</b><small>' + fmtReqTime(it.at) + (it.done ? ' · 확인 완료 ✓' : '') + '</small></div>' +
+        (it.done ? '' : '<button type="button" class="req-ok" data-ok-req="' + esc(it.id) + '">확인</button>') +
+        '<button type="button" class="del" data-del-req="' + esc(it.id) + '" aria-label="요청 삭제">×</button>' +
+        '</div>';
+    }).join('') : '<div class="req-empty">아직 보낸 요청이 없어요.<br>버튼을 누르면 엄마 폰으로 바로 전해져요!</div>';
+  }
+  function addRequest(emoji, text) {
+    const t = String(text || '').trim();
+    if (!t) return;
+    const id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    doStructOp('PUT', 'requests/' + id, { emoji: emoji || '💬', text: t, at: Date.now(), done: false });
+    toast('📮 엄마께 보냈어요: ' + t);
+  }
+
+  /* ---- quick links card ---- */
+  function renderQuick() {
+    const todayY = fmt(new Date());
+    const items = Array.from(document.querySelectorAll('.check-item'));
+    let done = 0;
+    items.forEach(function (el) { if (localStorage.getItem('dahye_day_' + todayY + '_' + el.dataset.key) === '1') done++; });
+    const pct = items.length ? Math.round(done / items.length * 100) : 0;
+    const c = document.getElementById('qr-count'); if (c) c.textContent = done + ' / ' + items.length;
+    const f = document.getElementById('qr-fill'); if (f) f.style.width = pct + '%';
+  }
+
+  function renderDash() {
+    renderClockCard();
+    renderReward();
+    renderSchedule();
+    renderDdays();
+    renderRequests();
+    renderQuick();
+  }
+
+  /* auto-link: when all of today's routine items are done, check today's weekly cell */
+  function maybeAutoCompleteToday() {
+    const today = new Date();
+    const todayY = fmt(today);
+    if (fmt(curDate) !== todayY) return;
+    const items = Array.from(document.querySelectorAll('.check-item'));
+    if (!items.length) return;
+    const all = items.every(function (el) { return localStorage.getItem('dahye_day_' + todayY + '_' + el.dataset.key) === '1'; });
+    if (!all) return;
+    const ws = weekStartOf(today);
+    const a = curAllowance();
+    const week = isObj(a.weeks[ws]) ? a.weeks[ws] : {};
+    if (week.completedAt) return;
+    const days = isObj(week.days) ? week.days : {};
+    if (days[todayY]) return;
+    doStructOp('PATCH', 'allowance/weeks/' + ws + '/days', { [todayY]: true });
+    toast('🏆 오늘 루틴 19/19 완료! 주간 챌린지 오늘 칸도 자동 체크됐어요 ✨');
+  }
+
+  /* ---- view mode / night mode / wake lock ---- */
+  let viewMode = 'dash';
+  try { const sv = localStorage.getItem('dahye_view'); if (sv === 'tabs' || sv === 'dash') viewMode = sv; } catch (e) {}
+  function applyViewMode() {
+    document.body.classList.toggle('view-dash', viewMode === 'dash');
+    document.body.classList.toggle('view-tabs', viewMode === 'tabs');
+    document.querySelectorAll('.mode-btn').forEach(function (b) {
+      const on = b.getAttribute('data-mode') === viewMode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    try { localStorage.setItem('dahye_view', viewMode); } catch (e) {}
+  }
+
+  let nightOn = false;
+  try { nightOn = localStorage.getItem('dahye_night') === '1'; } catch (e) {}
+  function applyNight() {
+    document.documentElement.classList.toggle('night', nightOn);
+    const b = document.getElementById('night-btn');
+    if (b) {
+      b.classList.toggle('on', nightOn);
+      b.textContent = nightOn ? '🌙 밤 모드 ON' : '🌙 밤 모드';
+      b.setAttribute('aria-pressed', nightOn ? 'true' : 'false');
+    }
+    const tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute('content', nightOn ? '#1F1B29' : '#FAF6F0');
+  }
+
+  let wakeLock = null;
+  let wakeWanted = false;
+  try { wakeWanted = localStorage.getItem('dahye_wakelock') === '1'; } catch (e) {}
+  function wakeSupported() { return !!(navigator.wakeLock && navigator.wakeLock.request); }
+  function updateWakeBtn() {
+    const b = document.getElementById('wakelock-btn');
+    if (!b) return;
+    b.classList.toggle('on', !!wakeLock);
+    if (!wakeSupported()) {
+      b.textContent = '☀️ 화면 유지 (미지원)';
+      b.disabled = true;
+      b.title = '이 브라우저는 화면 켜짐 유지(Wake Lock)를 지원하지 않아요';
+      return;
+    }
+    b.textContent = wakeLock ? '☀️ 화면 켜짐 유지 ON' : '☀️ 화면 켜짐 유지';
+    b.setAttribute('aria-pressed', wakeLock ? 'true' : 'false');
+    b.title = wakeLock ? '화면이 꺼지지 않아요 (탭을 다시 보면 자동으로 다시 켜져요)' : '눌러서 태블릿 화면이 꺼지지 않게 유지해요';
+  }
+  async function requestWake() {
+    if (!wakeSupported()) { updateWakeBtn(); return; }
+    let timer = null;
+    try {
+      const req = navigator.wakeLock.request('screen');
+      const timeout = new Promise(function (_, reject) { timer = setTimeout(function () { reject(new Error('timeout')); }, 3500); });
+      const lock = await Promise.race([req, timeout]);
+      clearTimeout(timer);
+      wakeLock = lock;
+      wakeLock.addEventListener('release', function () { wakeLock = null; updateWakeBtn(); });
+      req.then(function (lock2) {
+        if (wakeLock) return;
+        wakeLock = lock2;
+        lock2.addEventListener('release', function () { wakeLock = null; updateWakeBtn(); });
+        updateWakeBtn();
+      }).catch(function () {});
+    } catch (e) { clearTimeout(timer); wakeLock = null; }
+    updateWakeBtn();
+  }
+  function releaseWake() { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } updateWakeBtn(); }
+
+  /* ---- events + init ---- */
+  function closeForms(except) {
+    if (except !== 'sch') { const sa = document.getElementById('sch-add'); if (sa) sa.hidden = true; const st = document.getElementById('sch-add-toggle'); if (st) st.setAttribute('aria-expanded', 'false'); }
+    if (except !== 'dd') { const da = document.getElementById('dd-add'); if (da) da.hidden = true; const dt = document.getElementById('dd-add-toggle'); if (dt) dt.setAttribute('aria-expanded', 'false'); }
+  }
+
+  function initDash() {
+    loadDashCache();
+    applyViewMode();
+    applyNight();
+    lastTickYmd = fmt(new Date());
+    renderClockCard();
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // mode switch
+    document.querySelectorAll('.mode-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        viewMode = b.getAttribute('data-mode');
+        applyViewMode();
+        if (viewMode === 'tabs') renderDate();
+        window.scrollTo(0, 0);
+      });
+    });
+    // quick tab buttons
+    document.querySelectorAll('[data-goto-tab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const t = b.getAttribute('data-goto-tab');
+        viewMode = 'tabs';
+        applyViewMode();
+        activateTab(t);
+        renderDate();
+        window.scrollTo(0, 0);
+      });
+    });
+
+    // night + wake lock
+    const nightBtn = document.getElementById('night-btn');
+    if (nightBtn) nightBtn.addEventListener('click', function () {
+      nightOn = !nightOn;
+      try { localStorage.setItem('dahye_night', nightOn ? '1' : '0'); } catch (e) {}
+      applyNight();
+    });
+    const wakeBtn = document.getElementById('wakelock-btn');
+    if (wakeBtn) wakeBtn.addEventListener('click', async function () {
+      if (!wakeSupported()) return;
+      wakeWanted = !wakeWanted;
+      try { localStorage.setItem('dahye_wakelock', wakeWanted ? '1' : '0'); } catch (e) {}
+      if (wakeWanted) {
+        await requestWake();
+        if (!wakeLock) toast('화면 켜짐 유지는 태블릿 브라우저(Chrome·Safari)에서 다시 눌러 켜 주세요!');
+      } else releaseWake();
+      updateWakeBtn();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && wakeWanted && !wakeLock) requestWake();
+    });
+    updateWakeBtn();
+    if (wakeWanted) {
+      document.addEventListener('pointerdown', function once() {
+        document.removeEventListener('pointerdown', once);
+        if (wakeWanted && !wakeLock) requestWake();
+      });
+    }
+
+    // weekly challenge day cells
+    document.getElementById('rc-days').addEventListener('click', function (e) {
+      const btn = e.target.closest ? e.target.closest('[data-wday]') : null;
+      if (!btn || btn.disabled) return;
+      const ds = btn.getAttribute('data-wday');
+      const ws = weekStartOf(parseYmd(ds));
+      const a = curAllowance();
+      const week = isObj(a.weeks[ws]) ? a.weeks[ws] : {};
+      if (week.completedAt) { toast('이번 주는 이미 완성! 다음 주에 또 도전해요 🎀'); return; }
+      const days = isObj(week.days) ? week.days : {};
+      const next = !days[ds];
+      const body = {};
+      body[ds] = next ? true : null;
+      doStructOp('PATCH', 'allowance/weeks/' + ws + '/days', body);
+    });
+
+    // settings (goal days / amount)
+    const settingsBtn = document.getElementById('rc-settings-btn');
+    const settings = document.getElementById('rc-settings');
+    settingsBtn.addEventListener('click', function () {
+      const a = curAllowance();
+      settings.hidden = !settings.hidden;
+      if (!settings.hidden) {
+        document.getElementById('rc-goal').value = a.goalDays;
+        document.getElementById('rc-amount').value = a.amount;
+      }
+    });
+    document.getElementById('rc-settings-save').addEventListener('click', function () {
+      const goal = Math.max(1, Math.min(7, Math.round(numOr(document.getElementById('rc-goal').value, 6))));
+      const amount = Math.max(0, Math.round(numOr(document.getElementById('rc-amount').value, 3000)));
+      doStructOp('PATCH', 'allowance', { goalDays: goal, amount: amount });
+      settings.hidden = true;
+      toast('목표 ' + goal + '일 · 용돈 ' + formatWon(amount) + '(으)로 바꿨어요!');
+    });
+
+    // pay allowance
+    document.getElementById('rc-pay-btn').addEventListener('click', function () {
+      const a = curAllowance();
+      const weekKeys = Object.keys(a.weeks || {}).filter(function (k) { return isObj(a.weeks[k]) && a.weeks[k].completedAt && !a.weeks[k].paid; });
+      if (!weekKeys.length) return;
+      let total = 0;
+      const now = Date.now();
+      weekKeys.forEach(function (k) {
+        const w = a.weeks[k];
+        const amt = numOr(w.amount, a.amount);
+        total += amt;
+        doStructOp('PATCH', 'allowance/weeks/' + k, { paid: true, paidAt: now, paidAmount: amt });
+      });
+      toast('💛 ' + formatWon(total) + ' 지급 완료! 누적 받은 용돈에 담았어요');
+    });
+
+    // schedule add form
+    document.getElementById('sch-add-toggle').addEventListener('click', function (e) {
+      const box = document.getElementById('sch-add');
+      const open = box.hidden;
+      closeForms('sch');
+      box.hidden = !open;
+      e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        const dateInput = document.getElementById('sch-date');
+        if (!dateInput.value) {
+          const sch = curSchedule();
+          const dates = Object.keys(isObj(sch.days) ? sch.days : {}).sort();
+          const todayY = fmt(new Date());
+          dateInput.value = dates.find(function (d) { return d >= todayY; }) || dates[dates.length - 1] || todayY;
+        }
+        document.getElementById('sch-text').focus();
+      }
+    });
+    document.getElementById('sch-add-btn').addEventListener('click', function () {
+      const dateVal = document.getElementById('sch-date').value;
+      const timeVal = document.getElementById('sch-time').value.trim();
+      const textVal = document.getElementById('sch-text').value.trim();
+      if (!dateVal || !textVal) { toast('날짜와 일정 내용을 넣어 주세요!'); return; }
+      const weekly = document.getElementById('sch-weekly').checked;
+      const id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      if (weekly) {
+        doStructOp('PUT', 'schedule/regular/' + id, { weekday: parseYmd(dateVal).getDay(), time: timeVal, text: textVal });
+        toast('🔁 매주 ' + daysKo[parseYmd(dateVal).getDay()] + '요일 고정 일정에 넣었어요: ' + textVal);
+      } else {
+        doStructOp('PUT', 'schedule/days/' + dateVal + '/items/' + id, { time: timeVal, text: textVal });
+        toast('📅 일정을 넣었어요: ' + textVal);
+      }
+      document.getElementById('sch-time').value = '';
+      document.getElementById('sch-text').value = '';
+      document.getElementById('sch-weekly').checked = false;
+      closeForms();
+    });
+    document.getElementById('sch-list').addEventListener('click', function (e) {
+      const b = e.target.closest ? e.target.closest('[data-del-sch]') : null;
+      if (!b) return;
+      const parts = b.getAttribute('data-del-sch').split('|');
+      doStructOp('DELETE', 'schedule/days/' + parts[0] + '/items/' + parts[1]);
+    });
+    document.getElementById('sch-regular').addEventListener('click', function (e) {
+      const b = e.target.closest ? e.target.closest('[data-del-reg]') : null;
+      if (!b) return;
+      doStructOp('DELETE', 'schedule/regular/' + b.getAttribute('data-del-reg'));
+    });
+
+    // D-Day add form
+    document.getElementById('dd-add-toggle').addEventListener('click', function (e) {
+      const box = document.getElementById('dd-add');
+      const open = box.hidden;
+      closeForms('dd');
+      box.hidden = !open;
+      e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) document.getElementById('dd-label').focus();
+    });
+    document.getElementById('dd-add-btn').addEventListener('click', function () {
+      const emoji = document.getElementById('dd-emoji').value || '📌';
+      const label = document.getElementById('dd-label').value.trim();
+      const dateVal = document.getElementById('dd-date').value;
+      if (!label || !dateVal) { toast('이름과 날짜를 넣어 주세요!'); return; }
+      const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      doStructOp('PUT', 'ddays/' + id, { emoji: emoji, label: label, date: dateVal, memo: '' });
+      document.getElementById('dd-label').value = '';
+      document.getElementById('dd-date').value = '';
+      closeForms();
+      toast('⏳ D-Day에 넣었어요: ' + label);
+    });
+    document.getElementById('dd-list').addEventListener('click', function (e) {
+      const b = e.target.closest ? e.target.closest('[data-del-dd]') : null;
+      if (!b) return;
+      doStructOp('DELETE', 'ddays/' + b.getAttribute('data-del-dd'));
+    });
+
+    // requests
+    document.getElementById('req-quick').addEventListener('click', function (e) {
+      const b = e.target.closest ? e.target.closest('[data-req-text]') : null;
+      if (!b) return;
+      addRequest(b.getAttribute('data-req-emoji'), b.getAttribute('data-req-text'));
+    });
+    document.getElementById('req-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const input = document.getElementById('req-input');
+      const v = input.value.trim();
+      if (!v) { toast('보낼 내용을 적어 주세요!'); return; }
+      addRequest('💬', v);
+      input.value = '';
+    });
+    document.getElementById('req-list').addEventListener('click', function (e) {
+      const ok = e.target.closest ? e.target.closest('[data-ok-req]') : null;
+      if (ok) {
+        const id = ok.getAttribute('data-ok-req');
+        doStructOp('PATCH', 'requests/' + id, { done: true, doneAt: Date.now() });
+        return;
+      }
+      const del = e.target.closest ? e.target.closest('[data-del-req]') : null;
+      if (del) doStructOp('DELETE', 'requests/' + del.getAttribute('data-del-req'));
+    });
+
+    renderDash();
+  }
+
+  initDash();
   renderDate();
   renderVocab();
+  renderDash();
   setSyncState('connecting');
   connectSSE();
   startWatchdog();

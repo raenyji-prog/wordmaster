@@ -7,7 +7,7 @@ Word Master 단어장 (중등 고난도) — 정적 웹 버전.
 
 ## 구성
 
-- `dahye-day/index.html` — 다혜의 하루 (오늘 루틴, 뉴스·모닝콜, 단어장 12단어, 쌍둥이 문제, 10분 영어). 진행 상황은 `localStorage`에 저장하며 Firebase Realtime Database로 다혜·엄마 기기끼리 실시간 동기화
+- `dahye-day/index.html` — 다혜의 하루 (오늘 루틴, 뉴스·모닝콜, 단어장 12단어, 쌍둥이 문제, 10분 영어 + **태블릿 가로 대시보드**: 큰 시계·날씨, 주간 6일 챌린지→용돈 3,000원, 이번 주 일정, D-Day 보드, 원터치 미니 우체통). 진행 상황은 `localStorage`에 저장하며 Firebase Realtime Database로 다혜·엄마 기기끼리 실시간 동기화
 - `dahye-day/audio/0026.mp3`~`0037.mp3` — 단어 발음 오디오
 - `day02/index.html` — 단어 카드 앱 (외부 의존성 없음, SVG 일러스트와 MP3 포함)
 - `day02/audio/00xx.mp3` — 단어별 발음 오디오
@@ -35,6 +35,24 @@ Word Master 단어장 (중등 고난도) — 정적 웹 버전.
 # 예: 내일 신문·영어 기록을 재배포 없이 바로 반영
 curl -X PATCH "https://dahye-day-default-rtdb.firebaseio.com/dahye-day/v1/content/2026-12-24.json" -H "Content-Type: application/json" -d '{"sub":"오늘 · 제9호 뉴스", "articles":[...], "dict":[...]}'
 ```
+
+### 태블릿 가로 대시보드 (2026-12-24 추가)
+
+`다혜의 하루`의 기본 화면은 **태블릿 가로 대시보드**(3컬럼)이고, 상단 `📚 하루 탭` 버튼으로 기존 5개 탭 화면을 그대로 쓸 수 있습니다(모바일에서는 대시보드 카드가 세로로 쌓임).
+
+- **시계 카드** — 큰 디지털 시계, 날짜, 오늘 날씨/마스크(`content/<오늘>.weather`), `☀️ 화면 켜짐 유지`(Screen Wake Lock API), `🌙 밤 모드`(부드러운 다크 테마)
+- **주간 6일 챌린지 → 용돈 3,000원** — 이번 주 월~일 7칸 중 목표(기본 `6일`)를 채우면 오리지널 파스텔 마법소녀 친구 3마리 SVG가 0→6단계로 완성(0일 스케치 → 1일 핑크 → 2일 하늘 → 3일 노랑 → 4일 리본·배경 → 5일 별 요술봉 → 6일 완성 반짝이)되고 `용돈 +3,000원`이 받을 용돈(미지급)에 적립. 엄마가 `지급 완료`를 누르면 누적 받은 용돈으로 이동. 목표 일수·금액은 ⚙️에서 수정. 오늘 루틴 19/19를 다 체크하면 오늘 칸도 자동 체크.
+- **이번 주 일정 보드** — 12/25~12/31 확정 일정 + 평소 고정 일정(추가/삭제 가능, `매주 반복` 체크로 평소 고정에 추가). 오늘 행과 다음 일정이 강조 표시
+- **D-Day 보드** — `D-N` / `D-DAY` / `D+N` 자동 계산(추가/삭제 가능)
+- **미니 우체통** — `숙제 끝!`, `배고파요`, `준비물 필요해요`, `전화해 주세요` 원터치 + 한 줄 입력 → 엄마 폰에서 `확인`
+
+추가된 Firebase 노드(모두 `/dahye-day/v1/` 아래, SSE로 실시간 양방향 동기화):
+
+- `allowance` — `{goalDays, amount, weeks: {"<월요일 YYYY-MM-DD>": {days: {"<날짜>": true}, completedAt, amount, paid, paidAt, paidAmount}}}`
+- `schedule` — `{days: {"<YYYY-MM-DD>": {note, items: {<id>: {time, text, emoji, off}}}}, regular: {<id>: {weekday, time, text}}}`
+- `ddays` — `{<id>: {emoji, label, date: "YYYY-MM-DD", memo}}`
+- `requests` — `{<id>: {emoji, text, at, done, doneAt}}`(확인·삭제 후 비워 둠)
+
 
 열려 있는 두 기기는 SSE(`EventSource .../dahye-day/v1.json`)로 위 변경을 **즉시** 반영합니다(GitHub Pages 재배포·캐시 기다릴 필요 없음). 보안 규칙은 현재 **테스트 모드(공개 읽기/쓰기, 2027-01-23까지)** 이므로 그 전에 영구 규칙으로 바꿔야 합니다.
 
