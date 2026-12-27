@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D9E9FF">
+<title>Word Master DAY 03 단어장</title>
+<style>
+/* ---------------------------------------------------------------
+   세 가지 생각: (1) 줄줄이 꽂아 둔 영어 단어 낱말 카드 차트,
+   (2) 도장을 찍는 단어장 노트, (3) 단어들이 전시된 미니 박물관.
+   고른 것: 교실 단어 벽의 하늘색 포켓 차트에 흰 일러스트 카드를
+   꽂아 둔 모습. 바탕은 하늘색(#D9E9FF), 카드는 흰 종이
+   (#FFFDF9), 한 장마다 번호표 색만 돌아가며 단어를 구분한다.
+   카드를 누르면 발음이 나고, 외운 단어에는 초록 도장이 찍힌다.
+   --------------------------------------------------------------- */
+:root {
+  --ground: #D9E9FF;
+  --ground-deep: #C6DDFB;
+  --card: #FFFDF9;
+  --fill: #F0F5FD;
+  --line: #DCE7F6;
+  --text: #26314B;
+  --quiet: #566883;
+  --faint: #8999B1;
+  --accent: #F0564A;
+  --accent-soft: #FFE5E1;
+  --mint: #1B9C76;
+  --gold: #E9A51A;
+  --on-accent: #FFFFFF;
+  --shadow: 0 4px 0 rgba(40, 76, 128, .10), 0 12px 24px -18px rgba(24, 54, 104, .38);
+  --radius: 20px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0F1B2E;
+    --ground-deep: #0B1524;
+    --card: #17283F;
+    --fill: #213753;
+    --line: #2B4567;
+    --text: #F2F6FF;
+    --quiet: #B6C6DE;
+    --faint: #8194B0;
+    --accent: #FF786C;
+    --accent-soft: #3A2638;
+    --mint: #4AD6A8;
+    --gold: #FFD166;
+    --on-accent: #1B0D0B;
+    --shadow: 0 4px 0 rgba(0, 0, 0, .22), 0 14px 26px -18px rgba(0, 0, 0, .7);
+  }
+  .art { filter: saturate(.96) brightness(.96); }
+  .card .art, .p-art .art { border-radius: 14px; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255,255,255,.55), transparent 32%),
+    linear-gradient(180deg, var(--ground) 0%, var(--ground-deep) 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  body { background: linear-gradient(180deg, var(--ground) 0%, var(--ground-deep) 100%); }
+}
+button { font: inherit; color: inherit; }
+.app { max-width: 980px; margin: 0 auto; padding: 16px 14px calc(30px + env(safe-area-inset-bottom)); }
+
+/* header */
+.hero { padding: 6px 4px 14px; }
+.hero-top { display: flex; align-items: center; gap: 14px; }
+.day-badge {
+  flex: none; width: 66px; height: 72px; border-radius: 18px;
+  background: var(--accent); color: var(--on-accent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 4px 0 rgba(160, 42, 30, .28);
+  transform: rotate(-3deg);
+}
+.day-badge span { font-family: Jua, Pretendard, sans-serif; font-size: 12px; letter-spacing: .08em; line-height: 1; opacity: .9; }
+.day-badge strong { font-family: Jua, Pretendard, sans-serif; font-size: 31px; line-height: 1.05; }
+.hero-title { min-width: 0; }
+.hero-title .series { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: var(--quiet); }
+.hero-title h1 { margin: 0; font-family: Jua, Pretendard, "Noto Sans KR", sans-serif; font-size: clamp(25px, 7vw, 34px); line-height: 1.1; letter-spacing: -.01em; }
+.hero-title .sub { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--quiet); }
+.progress-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.progress-label { flex: none; font-size: 13px; font-weight: 700; color: var(--quiet); }
+.progress-label strong { display: inline-block; margin-left: 4px; color: var(--text); font-size: 15px; }
+.progress-track { flex: 1; height: 12px; border-radius: 999px; background: rgba(38, 49, 75, .12); overflow: hidden; }
+@media (prefers-color-scheme: dark) { .progress-track { background: rgba(255,255,255,.12); } }
+.progress-fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #3ED3A5, #1B9C76); transition: width .25s ease-out; }
+.stamp-count { flex: none; font-size: 12px; font-weight: 700; color: var(--mint); }
+
+/* toolbar */
+.toolbar { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 8px 0 10px; background: linear-gradient(180deg, var(--ground) 72%, transparent); }
+@media (prefers-color-scheme: dark) { .toolbar { background: linear-gradient(180deg, var(--ground) 72%, transparent); } }
+.btn {
+  min-height: 48px; padding: 0 8px; border: 0; border-radius: 15px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 14px; font-weight: 800; cursor: pointer;
+  background: var(--card); color: var(--text);
+  box-shadow: 0 3px 0 rgba(40, 76, 128, .12);
+  transition: transform .12s ease-out, background .15s, color .15s;
+  touch-action: manipulation;
+}
+.btn:active { transform: scale(.97); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn.primary { background: var(--text); color: var(--card); box-shadow: 0 3px 0 rgba(16, 28, 48, .35); }
+.btn.primary.on { background: var(--accent); color: #fff; box-shadow: 0 3px 0 rgba(160, 42, 30, .3); }
+.btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.exam-hint { margin: 0 2px 10px; padding: 10px 13px; border-radius: 13px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; line-height: 1.4; }
+
+/* deck and cards */
+.deck { display: grid; grid-template-columns: 1fr; gap: 11px; }
+.card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  padding: 11px 12px 12px; border-radius: var(--radius);
+  background: var(--card); box-shadow: var(--shadow);
+  transition: transform .14s ease-out, box-shadow .18s ease-out, background .18s;
+  overflow: hidden;
+}
+.card:active { transform: scale(.985); }
+.card.playing { box-shadow: 0 0 0 3px var(--accent) inset, 0 10px 24px -10px rgba(240, 86, 74, .45); }
+.card.playing .art { animation: artPulse .8s ease-in-out infinite alternate; }
+.card.playing .sound-mark { background: var(--accent); color: #fff; opacity: 1; transform: scale(1.06); }
+.card.playing .sound-mark .wave { animation: wave .7s ease-in-out infinite alternate; }
+.card.playing .sound-mark .w2 { animation-delay: .15s; }
+.card.learned { background: linear-gradient(180deg, var(--card) 0%, #EFFBF6 100%); }
+@media (prefers-color-scheme: dark) { .card.learned { background: linear-gradient(180deg, var(--card) 0%, #14352F 100%); } }
+.card.learned .num::after { content: " ✓"; color: var(--mint); }
+.card-play { position: absolute; inset: 0; z-index: 1; border: 0; background: transparent; padding: 0; cursor: pointer; touch-action: manipulation; }
+.card-play:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; border-radius: var(--radius); }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; min-height: 0; }
+.chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.num { display: inline-flex; align-items: center; min-height: 27px; padding: 2px 10px 1px; border-radius: 999px; background: var(--chip); color: var(--chip-ink); font-size: 13px; font-weight: 800; letter-spacing: .02em; }
+@media (prefers-color-scheme: dark) { .num { filter: brightness(.9) saturate(1.25); } }
+.tag { display: inline-flex; align-items: center; min-height: 25px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.tag.idiom { background: #ECE8FF; color: #5B45C9; }
+.tag.note { background: var(--fill); color: var(--quiet); }
+@media (prefers-color-scheme: dark) { .tag.idiom { background: #2E2A55; color: #CFC5FF; } }
+.check-btn {
+  position: relative; z-index: 3; flex: none; min-height: 44px; min-width: 44px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px;
+  border: 0; border-radius: 999px; background: var(--fill); color: var(--quiet);
+  font-size: 12.5px; font-weight: 800; cursor: pointer; touch-action: manipulation;
+  transition: transform .12s ease-out, background .15s, color .15s;
+}
+.check-btn:active { transform: scale(.95); }
+.check-box { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: 0 0 0 2px var(--faint) inset; transition: background .15s, box-shadow .15s; }
+.check-box svg { width: 20px; height: 20px; fill: none; stroke: transparent; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; transition: stroke .15s; }
+.check-btn[aria-pressed="true"] { background: #DDF6EC; color: #127A5A; }
+.check-btn[aria-pressed="true"] .check-box { background: #1B9C76; box-shadow: 0 0 0 2px #1B9C76 inset; animation: stamp .28s cubic-bezier(.2,.9,.3,1.35); }
+.check-btn[aria-pressed="true"] .check-box svg { stroke: #fff; }
+@media (prefers-color-scheme: dark) {
+  .check-btn[aria-pressed="true"] { background: #14352F; color: #75E4C3; }
+}
+.card-main { display: flex; align-items: center; gap: 12px; }
+.art-wrap { position: relative; flex: none; width: 92px; height: 92px; }
+.art { display: block; width: 100%; height: 100%; }
+.sound-mark {
+  position: absolute; right: -5px; bottom: -5px; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--text); color: var(--card);
+  box-shadow: 0 2px 0 rgba(0,0,0,.16); opacity: .92;
+  transition: transform .15s ease-out, background .15s, opacity .15s;
+}
+.sound-mark svg { width: 19px; height: 19px; }
+.sound-mark svg path:not(.wave) { fill: currentColor; stroke: none; }
+.sound-mark .wave { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; opacity: .85; }
+.word-block { min-width: 0; flex: 1; }
+.word { font-family: Jua, Pretendard, "Noto Sans KR", sans-serif; font-size: clamp(21px, 6.5vw, 28px); line-height: 1.12; letter-spacing: -.005em; overflow-wrap: anywhere; }
+.word-inner { display: inline; }
+.wgroup { display: inline-block; white-space: nowrap; }
+.wgap { display: inline-block; width: .28em; }
+.syl { color: var(--text); }
+.syl.stress { color: var(--accent); }
+.word .syl.stress { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.dot { color: #E9A51A; font-weight: 900; margin: 0 .01em; }
+.ipa { margin-top: 1px; font-family: "Noto Sans", "Noto Sans KR", "Segoe UI", Arial, sans-serif; font-size: 13px; line-height: 1.25; color: var(--quiet); letter-spacing: .01em; }
+.meaning-space { position: relative; margin-top: 5px; }
+.meanings { margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.42; font-weight: 600; color: var(--text); }
+.meanings li { display: flex; gap: 5px; }
+.meanings li::before { content: attr(data-n); }
+.meanings li { counter-increment: sense; }
+.meanings { counter-reset: sense; }
+.meanings li::before { content: counter(sense) "."; flex: none; color: var(--accent); font-weight: 800; }
+.meanings.single { font-weight: 600; }
+.card.masked .meanings { visibility: hidden; }
+.peek-btn { display: none; position: absolute; inset: 0; z-index: 3; min-height: 44px; width: 100%; border: 0; border-radius: 10px; background: var(--fill); color: var(--accent); font-size: 13px; font-weight: 800; cursor: pointer; touch-action: manipulation; box-shadow: 0 0 0 1.5px var(--line) inset; }
+.card.masked .peek-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.card.masked .peek-btn::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6.2a2.2 2.2 0 100 4.4 2.2 2.2 0 000-4.4z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6.2a2.2 2.2 0 100 4.4 2.2 2.2 0 000-4.4z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.peek-btn:active { transform: scale(.97); }
+.word-space { position: relative; }
+.card.word-masked .word, .card.word-masked .ipa { visibility: hidden; }
+.peek-word-btn { display: none; position: absolute; inset: 0; z-index: 3; min-height: 44px; width: 100%; border: 0; border-radius: 10px; background: var(--fill); color: var(--accent); font-size: 13px; font-weight: 800; cursor: pointer; touch-action: manipulation; box-shadow: 0 0 0 1.5px var(--line) inset; }
+.card.word-masked .peek-word-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.card.word-masked .peek-word-btn::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6.2a2.2 2.2 0 100 4.4 2.2 2.2 0 000-4.4z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11a4 4 0 110-8 4 4 0 010 8zm0-6.2a2.2 2.2 0 100 4.4 2.2 2.2 0 000-4.4z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.peek-word-btn:active { transform: scale(.97); }
+.app-footer { margin: 20px 4px 0; text-align: center; font-size: 12.5px; line-height: 1.55; color: var(--quiet); }
+.app-footer strong { color: var(--text); }
+
+@keyframes artPulse { from { transform: scale(1); } to { transform: scale(1.045); } }
+@keyframes wave { from { opacity: .25; } to { opacity: 1; } }
+@keyframes stamp { 0% { transform: scale(.5) rotate(-12deg); } 70% { transform: scale(1.16) rotate(3deg); } 100% { transform: scale(1) rotate(0); } }
+
+@media (max-width: 350px) {
+  .app { padding-left: 10px; padding-right: 10px; }
+  .card { padding-left: 10px; padding-right: 10px; }
+  .art-wrap { width: 80px; height: 80px; }
+  .card-main { gap: 9px; }
+  .word { font-size: 21px; }
+  .check-label { display: none; }
+  .check-btn { padding: 4px 7px; }
+}
+@media (max-width: 400px) {
+  .btn { font-size: 13px; padding: 0 5px; gap: 4px; }
+  .btn svg { width: 17px; height: 17px; }
+}
+@media (min-width: 560px) {
+  .app { padding: 22px 22px calc(34px + env(safe-area-inset-bottom)); }
+  .card-main { gap: 14px; }
+  .art-wrap { width: 104px; height: 104px; }
+  .word { font-size: 29px; }
+  .meanings { font-size: 15px; }
+  .toolbar { grid-template-columns: repeat(3, 1fr); max-width: 640px; }
+}
+@media (min-width: 700px) {
+  .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+  .card { padding: 12px 13px 13px; }
+  .card-main { gap: 11px; }
+  .art-wrap { width: 88px; height: 88px; }
+  .word { font-size: 22px; }
+  .meanings { font-size: 14.5px; }
+}
+@media (min-width: 820px) {
+  .art-wrap { width: 92px; height: 92px; }
+  .word { font-size: 24px; }
+  .meanings { font-size: 15px; }
+}
+@media (min-width: 940px) {
+  .art-wrap { width: 96px; height: 96px; }
+  .word { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* ---------- Print-only A4 sheet (browser print = exactly 2 pages) ---------- */
+.print-area { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: #fff !important; color: #26314B !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app, audio { display: none !important; }
+  .print-area { display: block; }
+  .print-page {
+    width: 210mm; height: 296.6mm; padding: 8mm 9mm 6mm 9mm; background: #fff;
+    display: flex; flex-direction: column; overflow: hidden;
+    page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid;
+    font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; color: #26314B;
+  }
+  .print-page:last-child { page-break-after: auto; break-after: auto; }
+  .p-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6mm; height: 17mm; margin-bottom: 3mm; padding-bottom: 2.6mm; border-bottom: 1px solid #D9E5F5; }
+  .print-page.page2 .p-head { height: 14mm; }
+  .p-brand { display: flex; align-items: center; gap: 4mm; }
+  .p-day { width: 14mm; height: 14mm; border-radius: 4mm; background: #F0564A; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-3deg); }
+  .p-day small { font-size: 4.6pt; font-weight: 800; line-height: 1; letter-spacing: .06em; opacity: .92; }
+  .p-day b { font-size: 12.5pt; line-height: 1; font-weight: 900; }
+  .p-title { font-family: Jua, Pretendard, "Noto Sans KR", sans-serif; font-size: 19pt; font-weight: 900; line-height: 1.08; margin: 0; letter-spacing: -.01em; }
+  .print-page.page1 .p-title { font-size: 15.6pt; }
+  .p-sub { font-size: 7.6pt; font-weight: 700; color: #5A6B86; margin-top: 1mm; }
+  .p-sub b { color: #26314B; }
+  .p-howto { flex: none; text-align: right; font-size: 7pt; line-height: 1.45; color: #5A6B86; font-weight: 600; white-space: nowrap; }
+  .p-howto b { color: #F0564A; }
+  .p-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3mm; align-content: stretch; }
+  .print-page.page1 .p-grid { grid-template-rows: repeat(7, minmax(0, 1fr)); }
+  .print-page.page2 .p-grid { grid-template-rows: repeat(6, minmax(0, 1fr)); }
+  .p-card { min-height: 0; height: 100%; border-radius: 4mm; background: #F7FAFF; border: 0.45mm solid #D8E4F4; padding: 2.3mm 3mm 2.2mm; display: flex; flex-direction: column; overflow: hidden; box-shadow: none; color: #26314B; }
+  .p-card-head { flex: none; display: flex; align-items: center; justify-content: space-between; height: 5mm; margin-bottom: 1.2mm; }
+  .p-chips { display: flex; align-items: center; gap: 1.6mm; }
+  .p-num { display: inline-flex; align-items: center; height: 4.8mm; padding: 0 2.4mm; border-radius: 99px; background: var(--chip); color: var(--chip-ink); font-size: 7.4pt; font-weight: 800; letter-spacing: .02em; }
+  .p-tag { display: inline-flex; align-items: center; height: 4.4mm; padding: 0 1.9mm; border-radius: 99px; font-size: 6pt; font-weight: 800; }
+  .p-tag.idiom { background: #ECE8FF; color: #5B45C9; }
+  .p-tag.note { background: #E8EEF8; color: #566883; }
+  .p-check { width: 4.4mm; height: 4.4mm; border-radius: 50%; border: 0.32mm solid #A2B1C8; background: #fff; }
+  .p-card-main { flex: 1; min-height: 0; display: flex; align-items: center; gap: 3mm; }
+  .print-page.page2 .p-card-main { gap: 3.4mm; }
+  .p-art { flex: none; width: 21.2mm; height: 21.2mm; }
+  .print-page.page2 .p-art { width: 25mm; height: 25mm; }
+  .p-art .art { width: 100%; height: 100%; display: block; }
+  .p-text { min-width: 0; flex: 1; }
+  .p-word { font-family: Jua, Pretendard, "Noto Sans KR", sans-serif; font-size: 16pt; font-weight: 900; line-height: 1.08; letter-spacing: -.005em; color: #26314B; white-space: nowrap; }
+  .print-page.page2 .p-word { font-size: 17.4pt; }
+  .p-word .syl.stress { color: #F0564A; }
+  .p-word .dot { color: #E9A51A; }
+  .wgroup { white-space: nowrap; }
+  .wgap { display: inline-block; width: .26em; }
+  .p-ipa { font-family: "Noto Sans", "Noto Sans KR", Arial, sans-serif; font-size: 7.5pt; line-height: 1.2; color: #5A6B86; margin-top: .7mm; letter-spacing: .01em; }
+  .p-meanings { margin: .9mm 0 0; padding: 0; list-style: none; font-size: 8.5pt; line-height: 1.36; font-weight: 600; color: #26314B; }
+  .p-meanings li { display: flex; gap: 1mm; }
+  .p-meanings li::before { content: counter(sense) "."; flex: none; color: #F0564A; font-weight: 800; }
+  .p-meanings { counter-reset: sense; }
+  .p-meanings li { counter-increment: sense; }
+  .p-meanings.single { display: block; }
+  .p-memo { border-radius: 4mm; background: #FFF7DD; border: 0.45mm dashed #E3B84C; padding: 3mm 4mm 2.5mm; display: flex; flex-direction: column; color: #6D4B00; overflow: hidden; min-height: 0; }
+  .p-memo h3 { flex: none; margin: 0; font-family: Jua, Pretendard, "Noto Sans KR", sans-serif; font-size: 10.5pt; font-weight: 900; line-height: 1.1; }
+  .p-memo p { flex: none; margin: 1mm 0 2mm; font-size: 7.3pt; line-height: 1.35; font-weight: 600; }
+  .p-memo .line { flex: 1; min-height: 0; border-bottom: 0.35mm dotted #D8B45C; margin-bottom: 1.6mm; }
+  .p-memo .line:last-child { margin-bottom: 0; }
+  .p-foot { flex: none; height: 5mm; display: flex; align-items: flex-end; justify-content: space-between; font-size: 6.8pt; color: #8999B1; font-weight: 600; padding-top: 1.8mm; }
+  .p-foot b { color: #F0564A; font-weight: 800; }
+  .p-done { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 6mm; border-radius: 4mm; background: #EFFBF6; border: 0.45mm solid #BFEBDC; padding: 3.2mm 4.5mm; color: #1B6B56; }
+  .p-done .txt { font-family: Jua, Pretendard, "Noto Sans KR", sans-serif; font-size: 12pt; font-weight: 900; }
+  .p-done .small { font-size: 7.4pt; font-weight: 600; color: #3C7D6B; margin-top: .8mm; }
+  .p-done .stamp { flex: none; border: 0.5mm solid #1B9C76; border-radius: 3mm; color: #1B9C76; font-weight: 900; font-size: 10pt; padding: 2mm 4mm; transform: rotate(-3deg); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="day-badge" aria-hidden="true"><span>DAY</span><strong>03</strong></div>
+      <div class="hero-title">
+        <p class="series">Word Master 중등 고난도</p>
+        <h1>Thoughts &amp; Feelings</h1>
+        <p class="sub">0051–0075 · 25 words</p>
+      </div>
+    </div>
+    <div class="progress-row" aria-live="polite">
+      <div class="progress-label">외운 단어 <strong id="progressCount">0 / 25</strong></div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="btn primary" id="playAll" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6M19 6.5c2.5 3 2.5 8 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="btn-label">전체 듣기</span>
+    </button>
+    <button class="btn" id="examToggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12zm10 3.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <span class="btn-label">뜻 가리기</span>
+    </button>
+    <button class="btn" id="wordToggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span class="btn-label">단어 가리기</span>
+    </button>
+  </div>
+  <div class="exam-hint" id="examHint" hidden>시험 모드예요. 뜻을 가렸으니 카드를 들으며 뜻을 말해 보고, 카드 안의 <b>뜻 보기</b>로 확인하세요.</div>
+  <div class="exam-hint" id="wordHint" hidden>단어를 가렸어요. 뜻을 보고 영어 단어를 떠올려 보고, 카드 안의 <b>단어 보기</b>로 확인하세요.</div>
+
+  <main class="deck" id="deck">
+<article class="card" data-id="0051" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <button class="card-play skip-card" type="button" aria-label="0051 mood 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0051</span><span class="tag note">1음절</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0051" aria-label="0051 mood 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="웃는 가면과 우는 가면으로 나타낸 기분"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EFE9FF"/>
+<circle cx="80" cy="84" r="56" fill="#E0D6FF" opacity=".6"/>
+<g transform="rotate(-8 56 86)" stroke="#27324B" stroke-width="4" stroke-linejoin="round">
+  <ellipse cx="56" cy="86" rx="29" ry="37" fill="#FFD166"/>
+  <path d="M43 78q5-6 10 0M60 78q5-6 10 0" fill="none" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M44 98q12 12 24 0" fill="none" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g transform="rotate(8 104 86)" stroke="#27324B" stroke-width="4" stroke-linejoin="round">
+  <ellipse cx="104" cy="86" rx="29" ry="37" fill="#8FD0FF"/>
+  <path d="M91 78q5-6 10 0M108 78q5-6 10 0" fill="none" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M92 102q12-12 24 0" fill="none" stroke-width="4" stroke-linecap="round"/>
+  <path d="M98 86c0 8 3 12 6 12s6-4 6-12c0-6-12-6-12 0z" fill="#62B6FF" stroke-width="3"/>
+</g>
+<path d="M128 28l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M26 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFFFFF" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">mood</span></span></span></div>
+        <div class="ipa" lang="en">[mu:d]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>기분</li><li>분위기</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0052" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <button class="card-play skip-card" type="button" aria-label="0052 sorrow 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0052</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0052" aria-label="0052 sorrow 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈물을 흘리며 고개 숙인 얼굴과 시든 꽃"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EAF1FF"/>
+<circle cx="80" cy="82" r="56" fill="#D2E0FA" opacity=".7"/>
+<path d="M40 140c4-24 18-34 38-34s34 10 38 34z" fill="#9CC0EF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="70" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 66c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M64 70q5-5 10 0M86 70q5-5 10 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M69 84q11-8 22 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M61 76c0 9 3 14 6 14s6-5 6-14c0-5-12-5-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M128 140c0-14-2-22-8-30" fill="none" stroke="#3E9E6E" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#27324B" stroke-width="3" stroke-linejoin="round">
+  <ellipse cx="118" cy="102" rx="8" ry="11" fill="#FFB3D1" transform="rotate(-32 118 102)"/>
+  <ellipse cx="133" cy="106" rx="8" ry="11" fill="#FFB3D1" transform="rotate(58 133 106)"/>
+  <ellipse cx="125" cy="96" rx="8" ry="11" fill="#FF9BC2"/>
+  <circle cx="122" cy="108" r="6" fill="#FFD166"/>
+</g>
+<path d="M24 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">sor</span><span class="dot">·</span><span class="syl">row</span></span></span></div>
+        <div class="ipa" lang="en">[sá:rou]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">슬픔, 비애</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0053" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <button class="card-play skip-card" type="button" aria-label="0053 depression 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0053</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0053" aria-label="0053 depression 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="먹구름에서 비가 내리고 그 아래 우울한 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E6ECF7"/>
+<circle cx="80" cy="90" r="56" fill="#CFDBEE" opacity=".7"/>
+<g stroke="#27324B" stroke-width="3.8" stroke-linejoin="round">
+  <path d="M42 58C30 58 24 49 27 41c3-8 12-12 20-9 3-11 17-16 26-9 8-7 21-3 21 8 9-1 17 5 17 13 0 8-7 14-16 14z" fill="#9FB2CC"/>
+</g>
+<g stroke="#4A9AF0" stroke-width="4.4" stroke-linecap="round">
+  <path d="M42 66l-4 12M62 68l-4 12M82 66l-4 12M102 68l-4 12M122 66l-4 12"/>
+</g>
+<path d="M42 140c4-22 18-32 38-32s34 10 38 32z" fill="#7E93B5" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="106" r="24" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M56 102c2-17 22-23 36-15 7 3 11 9 12 15-6-5-14-6-22-6-10 0-19 1-26 6z" fill="#2F3A56" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<circle cx="71" cy="108" r="2.6" fill="#27324B"/>
+<circle cx="89" cy="108" r="2.6" fill="#27324B"/>
+<path d="M72 120q8-7 16 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">de</span><span class="dot">·</span><span class="syl stress">pres</span><span class="dot">·</span><span class="syl">sion</span></span></span></div>
+        <div class="ipa" lang="en">[dipréʃən]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>우울</li><li>불경기</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0054" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <button class="card-play skip-card" type="button" aria-label="0054 weep 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0054</span><span class="tag note">1음절</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0054" aria-label="0054 weep 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈물이 줄줄 흐르며 우는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E9F2FF"/>
+<circle cx="80" cy="82" r="56" fill="#D3E4FB" opacity=".7"/>
+<ellipse cx="80" cy="143" rx="48" ry="7" fill="#9ADFFF" opacity=".8"/>
+<path d="M42 138c4-24 18-34 38-34s34 10 38 34z" fill="#7FC8F8" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="70" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 66c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#8A5A32" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M62 68q6 6 12 0M86 68q6 6 12 0" fill="none" stroke="#27324B" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M64 72c-2 26 0 44 2 56M96 72c2 26 0 44-2 56" fill="none" stroke="#62B6FF" stroke-width="7" stroke-linecap="round"/>
+<path d="M73 88c0 5 3 8 7 8s7-3 7-8c0-4-14-4-14 0z" fill="#7A2E2E" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M52 118c0 6 3 9 6 9s6-3 6-9c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">weep</span></span></span></div>
+        <div class="ipa" lang="en">[wi:p]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">울다</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0055" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <button class="card-play skip-card" type="button" aria-label="0055 annoy 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0055</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0055" aria-label="0055 annoy 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="귀를 막고 찡그린 얼굴 옆을 날아다니는 모기"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF4E5"/>
+<circle cx="80" cy="86" r="56" fill="#FFE3C4" opacity=".65"/>
+<path d="M46 140c4-24 18-34 34-34s30 10 34 34z" fill="#FFB36B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="76" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 70c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#8A5A32" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<g fill="none" stroke="#27324B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M61 76l9 6-9 6M99 76l-9 6 9 6"/>
+  <path d="M68 98l4-4 4 4 4-4 4 4 4-4 4 4"/>
+</g>
+<circle cx="44" cy="88" r="10" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="116" cy="88" r="10" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4"/>
+<g stroke="#27324B" stroke-width="2.6" stroke-linejoin="round">
+  <ellipse cx="126" cy="34" rx="7" ry="4" fill="#5B6B86" transform="rotate(-20 126 34)"/>
+  <path d="M129 30c6-6 13-4 15 2-4-2-8-2-12 0" fill="#FFFFFF" stroke-width="2"/>
+  <path d="M120 36l-8 4M122 38l-6 6" fill="none" stroke-width="2"/>
+</g>
+<path d="M102 22c8-8 18-4 18 4s-10 8-14 2" fill="none" stroke="#F0564A" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/>
+<path d="M112 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">an</span><span class="dot">·</span><span class="syl stress">noy</span></span></span></div>
+        <div class="ipa" lang="en">[ənɔ́i]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">짜증 나게 하다, 귀찮게 하다</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0056" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <button class="card-play skip-card" type="button" aria-label="0056 relieve 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0056</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0056" aria-label="0056 relieve 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈을 감고 길게 한숨을 내쉬며 긴장이 풀린 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E8F8F1"/>
+<circle cx="80" cy="84" r="56" fill="#CDF0E2" opacity=".7"/>
+<path d="M38 140c4-24 18-34 38-34s34 10 38 34z" fill="#63D8B0" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="72" cy="76" r="29" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M43 72c3-20 26-28 43-18 8 4 12 9 13 18-8-6-16-7-26-7-11 0-21 1-30 7z" fill="#5B45C9" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M58 78q5 5 10 0M78 78q5 5 10 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M66 90q7 5 14 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="53" cy="86" r="4" fill="#FF9EBB" opacity=".7"/>
+<circle cx="91" cy="86" r="4" fill="#FF9EBB" opacity=".7"/>
+<path d="M92 92c8 2 12 0 20-2" fill="none" stroke="#62B6FF" stroke-width="4" stroke-linecap="round"/>
+<path d="M112 76c-8 0-12-5-11-11 1-7 8-10 14-8 2-8 12-11 18-5 7-2 15 2 14 10 6 0 10 4 9 8-1 4-6 6-11 6z" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M126 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFD166" stroke="#27324B" stroke-width="2"/>
+<path d="M24 36l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFFFFF" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">re</span><span class="dot">·</span><span class="syl stress">lieve</span></span></span></div>
+        <div class="ipa" lang="en">[rilí:v]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>완화하다, 줄이다</li><li>긴장을 풀게 하다</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0057" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <button class="card-play skip-card" type="button" aria-label="0057 amaze 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0057</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0057" aria-label="0057 amaze 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈을 동그랗게 뜨고 입을 벌린 놀란 얼굴과 터지는 별"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF6DF"/>
+<g stroke="#FFC83D" stroke-width="4.6" stroke-linecap="round">
+  <path d="M80 10v10M24 40l8 8M136 40l-8 8M12 84h10M138 84h10"/>
+</g>
+<circle cx="80" cy="86" r="56" fill="#FFE9B0" opacity=".6"/>
+<path d="M44 140c4-24 18-34 36-34s32 10 36 34z" fill="#B7A6FF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="78" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 72c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#2F3A56" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="68" cy="76" r="9" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="92" cy="76" r="9" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="68" cy="76" r="3.4" fill="#27324B"/>
+<circle cx="92" cy="76" r="3.4" fill="#27324B"/>
+<ellipse cx="80" cy="96" rx="8" ry="10" fill="#C9586B" stroke="#27324B" stroke-width="3.4"/>
+<path d="M126 100l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M32 104l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFFFFF" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">a</span><span class="dot">·</span><span class="syl stress">maze</span></span></span></div>
+        <div class="ipa" lang="en">[əméiz]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">놀라게 하다</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0058" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <button class="card-play skip-card" type="button" aria-label="0058 sentiment 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0058</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0058" aria-label="0058 sentiment 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="부드러운 표정이 담긴 하트와 작은 하트들"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF0F5"/>
+<circle cx="80" cy="86" r="56" fill="#FFD6E7" opacity=".7"/>
+<path d="M80 134C42 107 38 72 58 62c10-5 19 0 22 8 3-8 12-13 22-8 20 10 16 45-22 72z" fill="#FF7A8A" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 86q6-5 12 0M86 86q6-5 12 0" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M72 99q8 6 16 0" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="56" cy="96" r="4.5" fill="#FFB3C7"/>
+<circle cx="104" cy="96" r="4.5" fill="#FFB3C7"/>
+<path d="M34 44c-7-8-2-16 5-13 3-5 10-4 12 2 7-2 10 8 2 13-6 4-13 3-19-2z" fill="#FF9BC2" stroke="#27324B" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M116 110c-5-6-1-12 4-10 2-4 8-3 9 1 5-1 7 6 1 10-4 3-10 2-14-1z" fill="#FFB3C7" stroke="#27324B" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M128 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">sen</span><span class="dot">·</span><span class="syl">ti</span><span class="dot">·</span><span class="syl">ment</span></span></span></div>
+        <div class="ipa" lang="en">[séntəmənt]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">감정, 정서</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0059" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <button class="card-play skip-card" type="button" aria-label="0059 envy 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0059</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0059" aria-label="0059 envy 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="초록 눈으로 반짝이는 금메달을 부러워하며 바라보는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EAF8EE"/>
+<circle cx="60" cy="86" r="46" fill="#CDF0D8" opacity=".7"/>
+<path d="M16 140c4-24 16-34 34-34s30 10 34 34z" fill="#8FD0FF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="56" cy="78" r="27" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M29 74c3-19 24-26 40-17 7 4 11 9 12 17-7-6-15-7-24-7-11 0-20 2-28 7z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<circle cx="48" cy="82" r="5" fill="#2BBF6B" stroke="#27324B" stroke-width="2.6"/>
+<circle cx="68" cy="82" r="5" fill="#2BBF6B" stroke="#27324B" stroke-width="2.6"/>
+<circle cx="50" cy="82" r="1.8" fill="#27324B"/>
+<circle cx="70" cy="82" r="1.8" fill="#27324B"/>
+<path d="M49 95q7-5 14 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M101 40l8 22M125 40l-8 22" stroke="#F0564A" stroke-width="5" stroke-linecap="round"/>
+<path d="M98 36h30" stroke="#F0564A" stroke-width="5" stroke-linecap="round"/>
+<circle cx="113" cy="94" r="24" fill="#FFD166" stroke="#27324B" stroke-width="4"/>
+<circle cx="113" cy="94" r="16" fill="none" stroke="#E9A51A" stroke-width="3"/>
+<path d="M113 82l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFFFFF" stroke="#27324B" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M134 58l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">en</span><span class="dot">·</span><span class="syl">vy</span></span></span></div>
+        <div class="ipa" lang="en">[énvi]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>부러워하다</li><li>부러움, 질투</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0060" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <button class="card-play skip-card" type="button" aria-label="0060 nerve 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0060</span><span class="tag note">1음절</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0060" aria-label="0060 nerve 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="가지가 뻗어 나가는 신경세포"><rect x="3" y="3" width="154" height="154" rx="40" fill="#F1ECFF"/>
+<circle cx="80" cy="82" r="56" fill="#E0D8FF" opacity=".65"/>
+<g stroke="#27324B" stroke-width="5" stroke-linecap="round" fill="none">
+  <path d="M80 80L46 44M80 80l-6-44M80 80l34-36M80 80l44 4M80 80l30 38M80 80l-2 46M80 80L46 108M80 80L26 84"/>
+</g>
+<g stroke="#27324B" stroke-width="3.4" stroke-linecap="round" fill="none">
+  <path d="M46 44l-8-4M46 44l0-12M74 36l-6-10M114 44l6-8M124 84l10-2M110 118l8 8M78 126v10M46 108l-10 2M26 84l-10-4"/>
+</g>
+<circle cx="80" cy="80" r="21" fill="#B7A6FF" stroke="#27324B" stroke-width="4"/>
+<circle cx="80" cy="80" r="9" fill="#FFD166" stroke="#27324B" stroke-width="3"/>
+<path d="M128 28l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFD166" stroke="#27324B" stroke-width="2"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">nerve</span></span></span></div>
+        <div class="ipa" lang="en">[nə:rv]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>신경</li><li>용기</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0061" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <button class="card-play skip-card" type="button" aria-label="0061 temper 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0061</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0061" aria-label="0061 temper 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="김이 펄펄 나고 화난 표정을 지은 빨간 주전자"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFECE8"/>
+<circle cx="84" cy="98" r="52" fill="#FFD3CB" opacity=".7"/>
+<path d="M62 56c4-22 36-22 40 0" fill="none" stroke="#27324B" stroke-width="5.4" stroke-linecap="round"/>
+<path d="M48 100L26 84l5-7 17 10z" fill="#FF7A6B" stroke="#27324B" stroke-width="3.8" stroke-linejoin="round"/>
+<path d="M50 138c-2-30 12-46 34-46s36 16 34 46z" fill="#FF7A6B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 94h44" stroke="#27324B" stroke-width="4" stroke-linecap="round"/>
+<path d="M72 94c0-12 16-12 16 0" fill="#FFD166" stroke="#27324B" stroke-width="3.4"/>
+<path d="M62 108l12 5M106 108l-12 5" stroke="#27324B" stroke-width="3.8" stroke-linecap="round"/>
+<circle cx="72" cy="117" r="2.8" fill="#27324B"/>
+<circle cx="96" cy="117" r="2.8" fill="#27324B"/>
+<path d="M70 128q14-9 28 0" fill="none" stroke="#27324B" stroke-width="3.6" stroke-linecap="round"/>
+<g stroke="#F0564A" stroke-width="3.6" stroke-linecap="round" fill="none">
+  <path d="M22 72c-6-8 4-12 0-20M14 62c-4-5 2-8 0-12M34 66c-5-6 3-10 0-16"/>
+</g>
+<path d="M132 36l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">tem</span><span class="dot">·</span><span class="syl">per</span></span></span></div>
+        <div class="ipa" lang="en">[témpər]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>성질, 기질</li><li>화, 짜증</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0062" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <button class="card-play skip-card" type="button" aria-label="0062 resent 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0062</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0062" aria-label="0062 resent 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="팔짱을 끼고 찡그리며 화를 내는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF0EC"/>
+<circle cx="80" cy="84" r="56" fill="#FFDCD4" opacity=".65"/>
+<path d="M42 140c4-24 18-34 38-34s34 10 38 34z" fill="#E05C50" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<rect x="58" y="112" width="44" height="13" rx="6.5" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4" transform="rotate(9 80 118)"/>
+<rect x="58" y="112" width="44" height="13" rx="6.5" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4" transform="rotate(-9 80 118)"/>
+<circle cx="80" cy="72" r="29" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M51 68c3-20 26-28 43-18 7 3 12 9 13 17-8-6-16-7-26-7-11 0-22 2-30 8z" fill="#2F3A56" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M62 74l12 5M98 74l-12 5" stroke="#27324B" stroke-width="4" stroke-linecap="round"/>
+<circle cx="68" cy="83" r="2.8" fill="#27324B"/>
+<circle cx="92" cy="83" r="2.8" fill="#27324B"/>
+<path d="M70 96q10-9 20 0" fill="none" stroke="#27324B" stroke-width="3.6" stroke-linecap="round"/>
+<g stroke="#F0564A" stroke-width="3.4" stroke-linecap="round" fill="none">
+  <path d="M124 28q8 4 4 12M132 40q4 8 12 4M136 26q-4 8-12 4M120 40q8-4 4-12"/>
+</g></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">re</span><span class="dot">·</span><span class="syl stress">sent</span></span></span></div>
+        <div class="ipa" lang="en">[rizént]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">화를 내다, 분개하다</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0063" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <button class="card-play skip-card" type="button" aria-label="0063 desperate 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0063</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0063" aria-label="0063 desperate 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="땀을 흘리며 시계를 보며 필사적으로 달리는 사람"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EEF3FF"/>
+<circle cx="44" cy="44" r="21" fill="#FFFFFF" stroke="#27324B" stroke-width="4"/>
+<path d="M44 44V31M44 44l8 5" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M44 18v6M44 64v6M18 44h6M64 44h6" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<g stroke="#9AB4DA" stroke-width="4" stroke-linecap="round">
+  <path d="M14 96h22M8 112h28M18 128h18"/>
+</g>
+<path d="M70 116L52 134M86 116l14 20" fill="none" stroke="#27324B" stroke-width="9" stroke-linecap="round"/>
+<path d="M42 138h12M98 138h14" stroke="#27324B" stroke-width="9" stroke-linecap="round"/>
+<rect x="66" y="80" width="32" height="40" rx="14" fill="#63D8B0" stroke="#27324B" stroke-width="3.8" transform="rotate(-14 82 100)"/>
+<path d="M98 92l20-8M66 96L46 108" fill="none" stroke="#27324B" stroke-width="11" stroke-linecap="round"/>
+<path d="M98 92l20-8M66 96L46 108" fill="none" stroke="#FFE2C8" stroke-width="6" stroke-linecap="round"/>
+<circle cx="92" cy="58" r="20" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M72 54c3-14 19-20 31-12 6 4 9 9 9 15-6-5-12-6-20-6-8 0-14 1-20 3z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M82 56l8 3" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="91" cy="60" r="2.4" fill="#27324B"/>
+<ellipse cx="95" cy="68" rx="5" ry="4" fill="#7A2E2E" stroke="#27324B" stroke-width="2.6"/>
+<path d="M118 38c0 5 3 8 6 8s6-3 6-8c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M126 58c0 4 2 6 4 6s4-2 4-6c0-3-8-3-8 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.2"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">des</span><span class="dot">·</span><span class="syl">per</span><span class="dot">·</span><span class="syl">ate</span></span></span></div>
+        <div class="ipa" lang="en">[déspərit]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>자포자기한</li><li>필사적인</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0064" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <button class="card-play skip-card" type="button" aria-label="0064 awful 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0064</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0064" aria-label="0064 awful 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="아파서 찡그린 이와 고통을 나타내는 번쩍 표시"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EAF3FF"/>
+<circle cx="80" cy="84" r="56" fill="#CFE4FA" opacity=".6"/>
+<path d="M52 38c12-8 44-8 56 0 8 8 7 26 3 40-4 15-4 28-14 28-8 0-8-14-18-14s-10 14-18 14c-10 0-10-13-14-28-4-14-5-32 5-40z" fill="#FFFFFF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M60 62q6-6 12 0M88 62q6-6 12 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="68" cy="71" r="2.6" fill="#27324B"/>
+<circle cx="92" cy="71" r="2.6" fill="#27324B"/>
+<path d="M70 84q10-8 20 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<g stroke="#F0564A" stroke-width="4" stroke-linecap="round">
+  <path d="M24 58l10 6M22 86l10-2M136 58l-10 6M138 86l-10-2M36 28l6 10M124 28l-6 10"/>
+</g>
+<circle cx="128" cy="34" r="13" fill="#FF7A6B" stroke="#27324B" stroke-width="3"/>
+<path d="M128 27v8M128 41v1.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">aw</span><span class="dot">·</span><span class="syl">ful</span></span></span></div>
+        <div class="ipa" lang="en">[ɔ́:fəl]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">지독한, 아주 심한</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0065" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <button class="card-play skip-card" type="button" aria-label="0065 miserable 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0065</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0065" aria-label="0065 miserable 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="비를 맞으며 웅크려 앉은 우울한 아이"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E8EDF5"/>
+<circle cx="80" cy="90" r="56" fill="#D3DBE8" opacity=".7"/>
+<path d="M56 40c-7 0-11-5-10-10 1-6 8-9 13-7 3-8 13-11 19-6 6-4 15-1 14 6 6 0 11 4 10 8 0 5-5 9-11 9z" fill="#A9B8D0" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<g stroke="#4A9AF0" stroke-width="3.8" stroke-linecap="round">
+  <path d="M40 54l-3 10M62 58l-3 10M104 56l-3 10M124 62l-3 10M48 82l-3 10M116 84l-3 10"/>
+</g>
+<ellipse cx="80" cy="142" rx="44" ry="6" fill="#9AB4DA" opacity=".7"/>
+<path d="M52 138c0-24 12-36 28-36s28 12 28 36z" fill="#9AB4DA" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="96" r="19" fill="#FFE2C8" stroke="#27324B" stroke-width="3.8"/>
+<path d="M61 92c3-13 19-18 30-11 6 3 9 8 9 13-6-4-13-5-20-5-7 0-13 1-19 3z" fill="#2F3A56" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M71 98l6 2M89 98l-6 2" stroke="#27324B" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M74 108q6-5 12 0" fill="none" stroke="#27324B" stroke-width="3" stroke-linecap="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">mis</span><span class="dot">·</span><span class="syl">er</span><span class="dot">·</span><span class="syl">a</span><span class="dot">·</span><span class="syl">ble</span></span></span></div>
+        <div class="ipa" lang="en">[mízərəbəl]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">비참한, 불행한</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0066" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <button class="card-play skip-card" type="button" aria-label="0066 disgust 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0066</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0066" aria-label="0066 disgust 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="얼굴이 새파랗게 질려 혀를 내밀고 역겨워하는 표정"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EEF7EC"/>
+<circle cx="80" cy="84" r="56" fill="#D3EDD0" opacity=".7"/>
+<path d="M42 140c4-24 18-34 38-34s34 10 38 34z" fill="#7CCB8E" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="72" r="30" fill="#C6E8B8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 68c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#4F7A3E" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M62 72l10 5-10 5M98 72l-10 5 10 5" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M68 96q6-5 12 0t12 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<ellipse cx="84" cy="106" rx="6" ry="10" fill="#FF8FA3" stroke="#27324B" stroke-width="3.2"/>
+<g stroke="#8FBF7A" stroke-width="3.4" stroke-linecap="round" fill="none">
+  <path d="M24 62c6-6 0-12 6-18M12 78c6-6 0-12 6-18M130 66c6-6 0-12 6-18"/>
+</g>
+<path d="M34 28l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">dis</span><span class="dot">·</span><span class="syl stress">gust</span></span></span></div>
+        <div class="ipa" lang="en">[disgʌ́st]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>역겹게 하다</li><li>반감, 혐오</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0067" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <button class="card-play skip-card" type="button" aria-label="0067 astound 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0067</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0067" aria-label="0067 astound 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="머리카락이 곤두서고 입을 크게 벌린 경악한 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF3E0"/>
+<g stroke="#FFB74D" stroke-width="5" stroke-linecap="round">
+  <path d="M80 12v10M22 38l10 10M138 38l-10 10M12 88h12M136 88h12M30 130l10-8M130 130l-10-8"/>
+</g>
+<circle cx="80" cy="86" r="56" fill="#FFE0B8" opacity=".5"/>
+<path d="M42 142c4-24 18-34 38-34s34 10 38 34z" fill="#7FC8F8" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="80" r="29" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M52 68l-8-16 15 7 1-18 12 13 8-16 8 16 12-13 1 18 15-7-8 16z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<circle cx="68" cy="80" r="10" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="92" cy="80" r="10" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="68" cy="80" r="3.6" fill="#27324B"/>
+<circle cx="92" cy="80" r="3.6" fill="#27324B"/>
+<ellipse cx="80" cy="102" rx="11" ry="13" fill="#7A2E2E" stroke="#27324B" stroke-width="3.6"/>
+<path d="M120 104c0 6 3 10 6 10s6-4 6-10c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">a</span><span class="dot">·</span><span class="syl stress">stound</span></span></span></div>
+        <div class="ipa" lang="en">[əstáund]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">몹시 놀라게 하다, 경악시키다</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0068" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <button class="card-play skip-card" type="button" aria-label="0068 frighten 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0068</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0068" aria-label="0068 frighten 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="털이 곤두서고 등을 활처럼 세운 겁먹은 고양이"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF4EA"/>
+<circle cx="80" cy="90" r="56" fill="#FFE4CC" opacity=".6"/>
+<path d="M34 116c-14-4-20-18-14-30 5-9 17-9 20 0" fill="none" stroke="#27324B" stroke-width="11" stroke-linecap="round"/>
+<path d="M34 116c-14-4-20-18-14-30 5-9 17-9 20 0" fill="none" stroke="#F3B36B" stroke-width="5" stroke-linecap="round"/>
+<path d="M30 116c0-28 20-48 48-48s48 20 48 48z" fill="#F3B36B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M46 86l4-12 8 8M66 74l6-12 6 12M90 72l8-10 6 12" fill="#F3B36B" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="112" cy="84" r="22" fill="#F3B36B" stroke="#27324B" stroke-width="4"/>
+<path d="M96 68l-6-18 18 10zM128 68l8-18-19 9z" fill="#F3B36B" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<circle cx="104" cy="82" r="7" fill="#FFFFFF" stroke="#27324B" stroke-width="3"/>
+<circle cx="122" cy="82" r="7" fill="#FFFFFF" stroke="#27324B" stroke-width="3"/>
+<circle cx="105" cy="82" r="2.4" fill="#27324B"/>
+<circle cx="121" cy="82" r="2.4" fill="#27324B"/>
+<path d="M108 92h10M109 92l-2 4M118 92l2 4" stroke="#27324B" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M20 34l8 8M12 50h12M22 66l8-8" stroke="#F0564A" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M136 116c0 5 3 8 6 8s6-3 6-8c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">fright</span><span class="dot">·</span><span class="syl">en</span></span></span></div>
+        <div class="ipa" lang="en">[fráitən]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">겁먹게 하다, 놀라게 하다</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0069" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <button class="card-play skip-card" type="button" aria-label="0069 panic 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0069</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0069" aria-label="0069 panic 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="양손으로 뺨을 감싸고 비명을 지르는 공포에 질린 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFEFE8"/>
+<circle cx="80" cy="86" r="56" fill="#FFD6C8" opacity=".6"/>
+<path d="M44 140c4-24 18-34 36-34s32 10 36 34z" fill="#FF9E6B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="76" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 72c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#2F3A56" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="68" cy="74" r="8" fill="#FFFFFF" stroke="#27324B" stroke-width="3.2"/>
+<circle cx="92" cy="74" r="8" fill="#FFFFFF" stroke="#27324B" stroke-width="3.2"/>
+<circle cx="68" cy="74" r="2.8" fill="#27324B"/>
+<circle cx="92" cy="74" r="2.8" fill="#27324B"/>
+<ellipse cx="80" cy="96" rx="9" ry="12" fill="#7A2E2E" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="54" cy="92" r="12" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="106" cy="92" r="12" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4"/>
+<g stroke="#F0564A" stroke-width="3.4" stroke-linecap="round" fill="none">
+  <path d="M24 40l8 6M136 40l-8 6M16 70h10M134 70h10"/>
+</g>
+<path d="M126 108c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M28 108c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">pan</span><span class="dot">·</span><span class="syl">ic</span></span></span></div>
+        <div class="ipa" lang="en">[pǽnik]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>공황, 공포</li><li>공황에 빠지다, 공포에 질리다</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0070" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <button class="card-play skip-card" type="button" aria-label="0070 ridicule 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0070</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0070" aria-label="0070 ridicule 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="작은 아이를 손가락질하며 크게 웃는 두 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#F3EEFF"/>
+<circle cx="80" cy="90" r="56" fill="#E2DAFF" opacity=".6"/>
+<path d="M54 142c2-14 11-22 26-22s24 8 26 22z" fill="#B8C4D9" stroke="#27324B" stroke-width="3.6" stroke-linejoin="round"/>
+<circle cx="80" cy="106" r="17" fill="#FFE2C8" stroke="#27324B" stroke-width="3.6"/>
+<path d="M65 102c2-11 15-15 24-9 5 3 8 7 8 11-5-4-10-5-16-5-6 0-11 1-16 3z" fill="#2F3A56" stroke="#27324B" stroke-width="3"/>
+<path d="M74 108q3 3 6 0M86 108q3 3 6 0" fill="none" stroke="#27324B" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M74 117q6-5 12 0" fill="none" stroke="#27324B" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="34" cy="60" r="22" fill="#FFD166" stroke="#27324B" stroke-width="3.8"/>
+<path d="M26 56q4-5 8 0M42 56q4-5 8 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M24 64q10 12 20 0z" fill="#C9586B" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M56 70l14 12M60 88l14 6" stroke="#27324B" stroke-width="5" stroke-linecap="round"/>
+<circle cx="126" cy="60" r="22" fill="#8FD0FF" stroke="#27324B" stroke-width="3.8"/>
+<path d="M118 56q4-5 8 0M134 56q4-5 8 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M116 64q10 12 20 0z" fill="#C9586B" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M104 70l-14 12M100 88l-14 6" stroke="#27324B" stroke-width="5" stroke-linecap="round"/>
+<path d="M14 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/>
+<path d="M144 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFFFFF" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">rid</span><span class="dot">·</span><span class="syl">i</span><span class="dot">·</span><span class="syl">cule</span></span></span></div>
+        <div class="ipa" lang="en">[rídikjù:l]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <ol class="meanings"><li>비웃음, 조롱</li><li>비웃다, 조롱하다</li></ol>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0071" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <button class="card-play skip-card" type="button" aria-label="0071 warm-hearted 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0071</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0071" aria-label="0071 warm-hearted 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="따뜻한 햇살 속에서 큰 하트를 꼭 안고 웃는 사람"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF4E4"/>
+<g stroke="#FFC83D" stroke-width="4.2" stroke-linecap="round">
+  <path d="M80 12v10M24 30l8 8M136 30l-8 8M12 62h10M138 62h10"/>
+</g>
+<circle cx="80" cy="84" r="56" fill="#FFE3C4" opacity=".55"/>
+<path d="M42 142c4-26 18-36 38-36s34 10 38 36z" fill="#FF9E6B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="52" r="24" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M56 48c3-17 22-23 36-15 6 4 10 9 11 16-6-5-14-6-22-6-9 0-18 1-25 5z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M68 52q5-5 10 0M84 52q5-5 10 0" fill="none" stroke="#27324B" stroke-width="3" stroke-linecap="round"/>
+<path d="M73 62q7 5 14 0" fill="none" stroke="#27324B" stroke-width="3" stroke-linecap="round"/>
+<path d="M80 134c-24-16-30-32-22-42 5-7 15-6 22 2 7-8 17-9 22-2 8 10 2 26-22 42z" fill="#FF6B6B" stroke="#27324B" stroke-width="3.8" stroke-linejoin="round"/>
+<path d="M56 104c6 16 42 18 52 2" fill="none" stroke="#27324B" stroke-width="5" stroke-linecap="round"/>
+<circle cx="50" cy="108" r="7" fill="#FFE2C8" stroke="#27324B" stroke-width="3"/>
+<circle cx="114" cy="110" r="7" fill="#FFE2C8" stroke="#27324B" stroke-width="3"/>
+<path d="M126 98l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFD166" stroke="#27324B" stroke-width="2"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">warm</span><span class="dot">·</span><span class="syl">heart</span><span class="dot">·</span><span class="syl">ed</span></span></span></div>
+        <div class="ipa" lang="en">[wɔ́:rmhɑ́:rtid]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">마음이 따뜻한, 친절한</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0072" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <button class="card-play skip-card" type="button" aria-label="0072 ashamed 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0072</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0072" aria-label="0072 ashamed 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="얼굴이 빨개지고 시선을 내리며 부끄러워하는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF0F3"/>
+<circle cx="80" cy="84" r="56" fill="#FFD9E2" opacity=".65"/>
+<path d="M42 140c4-24 18-34 38-34s34 10 38 34z" fill="#B7A6FF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="72" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 68c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#8A5A32" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M62 76l9 4M98 76l-9 4" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="67" cy="84" r="2.6" fill="#27324B"/>
+<circle cx="93" cy="84" r="2.6" fill="#27324B"/>
+<path d="M73 94q7 4 14 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="56" cy="88" r="8" fill="#FF8FA3" opacity=".75"/>
+<circle cx="104" cy="88" r="8" fill="#FF8FA3" opacity=".75"/>
+<path d="M116 52c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M126 102c6-5 12-2 12 4M22 102c6-5 12-2 12 4" fill="none" stroke="#FF8FA3" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">a</span><span class="dot">·</span><span class="syl stress">shamed</span></span></span></div>
+        <div class="ipa" lang="en">[əʃéimd]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">부끄러워하는, 수치스러워하는</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0073" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <button class="card-play skip-card" type="button" aria-label="0073 burst into 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0073</span><span class="tag idiom">IDIOM</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0073" aria-label="0073 burst into 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈물을 양쪽으로 갑자기 터뜨리며 우는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E8F4FF"/>
+<circle cx="80" cy="86" r="56" fill="#D3E7FB" opacity=".7"/>
+<g stroke="#62B6FF" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M62 80C40 72 26 82 22 100M62 84C44 88 34 100 32 114"/>
+  <path d="M98 80c22-8 36 2 40 20M98 84c18 4 28 16 30 30"/>
+</g>
+<path d="M44 140c4-24 18-34 36-34s32 10 36 34z" fill="#8FD0FF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="76" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 72c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M62 76l10 2M98 76l-10 2" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<ellipse cx="80" cy="94" rx="10" ry="12" fill="#7A2E2E" stroke="#27324B" stroke-width="3.4"/>
+<path d="M18 118c0 6 3 9 6 9s6-3 6-9c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M136 118c0 6 3 9 6 9s6-3 6-9c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M140 28l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">burst</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl stress">in</span><span class="dot">·</span><span class="syl">to</span></span></span></div>
+        <div class="ipa" lang="en">[bə́:rst íntuː]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">갑자기 ~을 터뜨리다[내뿜다]</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0074" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <button class="card-play skip-card" type="button" aria-label="0074 be tired of 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0074</span><span class="tag idiom">IDIOM</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0074" aria-label="0074 be tired of 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="지루해서 눈을 반쯤 감고 하품하는 얼굴과 지루한 말풍선"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EEF1F7"/>
+<circle cx="76" cy="96" r="52" fill="#D9E0EC" opacity=".7"/>
+<path d="M94 14h46c8 0 12 5 12 12v6c0 7-4 12-12 12h-16l-8 9v-9H94c-8 0-12-5-12-12v-6c0-7 4-12 12-12z" fill="#FFFFFF" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M96 28h44M96 38h30" stroke="#B9C4D6" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M42 142c4-24 17-34 36-34s32 10 36 34z" fill="#B8C4D9" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="78" cy="86" r="28" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 82c3-19 25-27 42-18 7 4 11 9 12 17-8-6-16-7-25-7-11 0-21 1-29 8z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M60 88h16M86 88h14" stroke="#27324B" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="68" cy="93" r="2.4" fill="#27324B"/>
+<circle cx="92" cy="93" r="2.4" fill="#27324B"/>
+<path d="M70 102h16" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M20 76h10M14 92h14M22 108h8" stroke="#9AB4DA" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="120" cy="116" r="4" fill="#B9C4D6"/>
+<circle cx="132" cy="116" r="4" fill="#B9C4D6"/>
+<circle cx="144" cy="116" r="4" fill="#B9C4D6"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">be</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl stress">ti</span><span class="dot">·</span><span class="syl">red</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl">of</span></span></span></div>
+        <div class="ipa" lang="en">[biː táɪərd əv]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">~에 싫증이 나다, 넌더리가 나다</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+<article class="card" data-id="0075" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <button class="card-play skip-card" type="button" aria-label="0075 put up with 발음 듣기"></button>
+  <div class="card-top">
+    <div class="chips"><span class="num">0075</span><span class="tag idiom">IDIOM</span></div>
+    <button class="check-btn" type="button" aria-pressed="false" data-check="0075" aria-label="0075 put up with 외웠어요 표시">
+      <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="check-label">외웠어요</span>
+    </button>
+  </div>
+  <div class="card-main">
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 160 160" role="img" aria-label="무거운 돌덩이를 양손으로 받치고 이를 악물고 버티는 사람"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF4E8"/>
+<circle cx="80" cy="100" r="52" fill="#FFE6CC" opacity=".6"/>
+<rect x="46" y="14" width="68" height="50" rx="16" fill="#9FB2CC" stroke="#27324B" stroke-width="4"/>
+<path d="M66 30v16M66 46l-5-5M66 46l5-5M94 30v16M94 46l-5-5M94 46l5-5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 106L48 68M96 106l16-38" fill="none" stroke="#27324B" stroke-width="11" stroke-linecap="round"/>
+<path d="M64 106L48 68M96 106l16-38" fill="none" stroke="#FFE2C8" stroke-width="6" stroke-linecap="round"/>
+<path d="M56 142c0-24 11-36 24-36s24 12 24 36z" fill="#63D8B0" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="92" r="18" fill="#FFE2C8" stroke="#27324B" stroke-width="3.8"/>
+<path d="M62 88c3-12 18-17 28-10 5 3 8 7 8 12-5-4-12-5-18-5-6 0-12 1-18 3z" fill="#2F3A56" stroke="#27324B" stroke-width="3"/>
+<path d="M70 92l6 3M90 92l-6 3" stroke="#27324B" stroke-width="3" stroke-linecap="round"/>
+<path d="M73 102q7-4 14 0" fill="none" stroke="#27324B" stroke-width="3" stroke-linecap="round"/>
+<path d="M118 66c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M34 66c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg>
+      <span class="sound-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4V5.5l-5 4H4z" fill="currentColor" stroke="none"/><path class="wave w1" d="M16 9c1.2 1.6 1.2 4.4 0 6"/><path class="wave w2" d="M19 6.5c2.5 3 2.5 8 0 11"/></svg>
+      </span>
+    </div>
+    <div class="word-block">
+      <div class="word-space">
+        <div class="word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">put</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl stress">up</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl">with</span></span></span></div>
+        <div class="ipa" lang="en">[pʊt ʌ́p wɪð]</div>
+        <button class="peek-word-btn" type="button" aria-label="단어 보기">단어 보기</button>
+      </div>
+      <div class="meaning-space">
+        <p class="meanings single">~을 참다, 참고 견디다</p>
+        <button class="peek-btn" type="button" aria-label="뜻 보기">뜻 보기</button>
+      </div>
+    </div>
+  </div>
+</article>
+  </main>
+
+  <footer class="app-footer">
+    <strong>카드를 탭하면 발음이 나와요.</strong><br>
+    외운 단어는 <strong>외웠어요</strong>를 눌러 체크하세요 · 체크는 기기에 저장돼요.
+  </footer>
+</div>
+
+<div class="print-area" aria-hidden="true">
+  <section class="print-page page1">
+    <header class="p-head">
+      <div class="p-brand">
+        <div class="p-day"><small>DAY</small><b>03</b></div>
+        <div>
+          <h2 class="p-title">Word Master DAY 03 · Thoughts &amp; Feelings</h2>
+          <div class="p-sub">중등 고난도 · <b>0051–0063</b> · 13 words · 1 / 2 쪽</div>
+        </div>
+      </div>
+      <div class="p-howto"><b>스스로 체크</b><br>뜻을 가리고 영어 단어를 말해 보세요.</div>
+    </header>
+    <div class="p-grid">
+<div class="p-card" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0051</span><span class="p-tag note">1음절</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="웃는 가면과 우는 가면으로 나타낸 기분"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EFE9FF"/>
+<circle cx="80" cy="84" r="56" fill="#E0D6FF" opacity=".6"/>
+<g transform="rotate(-8 56 86)" stroke="#27324B" stroke-width="4" stroke-linejoin="round">
+  <ellipse cx="56" cy="86" rx="29" ry="37" fill="#FFD166"/>
+  <path d="M43 78q5-6 10 0M60 78q5-6 10 0" fill="none" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M44 98q12 12 24 0" fill="none" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g transform="rotate(8 104 86)" stroke="#27324B" stroke-width="4" stroke-linejoin="round">
+  <ellipse cx="104" cy="86" rx="29" ry="37" fill="#8FD0FF"/>
+  <path d="M91 78q5-6 10 0M108 78q5-6 10 0" fill="none" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M92 102q12-12 24 0" fill="none" stroke-width="4" stroke-linecap="round"/>
+  <path d="M98 86c0 8 3 12 6 12s6-4 6-12c0-6-12-6-12 0z" fill="#62B6FF" stroke-width="3"/>
+</g>
+<path d="M128 28l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M26 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFFFFF" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">mood</span></span></span></div>
+      <div class="p-ipa" lang="en">[mu:d]</div>
+      <ol class="p-meanings"><li>기분</li><li>분위기</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0052</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈물을 흘리며 고개 숙인 얼굴과 시든 꽃"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EAF1FF"/>
+<circle cx="80" cy="82" r="56" fill="#D2E0FA" opacity=".7"/>
+<path d="M40 140c4-24 18-34 38-34s34 10 38 34z" fill="#9CC0EF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="70" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 66c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M64 70q5-5 10 0M86 70q5-5 10 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M69 84q11-8 22 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M61 76c0 9 3 14 6 14s6-5 6-14c0-5-12-5-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M128 140c0-14-2-22-8-30" fill="none" stroke="#3E9E6E" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#27324B" stroke-width="3" stroke-linejoin="round">
+  <ellipse cx="118" cy="102" rx="8" ry="11" fill="#FFB3D1" transform="rotate(-32 118 102)"/>
+  <ellipse cx="133" cy="106" rx="8" ry="11" fill="#FFB3D1" transform="rotate(58 133 106)"/>
+  <ellipse cx="125" cy="96" rx="8" ry="11" fill="#FF9BC2"/>
+  <circle cx="122" cy="108" r="6" fill="#FFD166"/>
+</g>
+<path d="M24 34l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">sor</span><span class="dot">·</span><span class="syl">row</span></span></span></div>
+      <div class="p-ipa" lang="en">[sá:rou]</div>
+      <p class="p-meanings single">슬픔, 비애</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0053</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="먹구름에서 비가 내리고 그 아래 우울한 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E6ECF7"/>
+<circle cx="80" cy="90" r="56" fill="#CFDBEE" opacity=".7"/>
+<g stroke="#27324B" stroke-width="3.8" stroke-linejoin="round">
+  <path d="M42 58C30 58 24 49 27 41c3-8 12-12 20-9 3-11 17-16 26-9 8-7 21-3 21 8 9-1 17 5 17 13 0 8-7 14-16 14z" fill="#9FB2CC"/>
+</g>
+<g stroke="#4A9AF0" stroke-width="4.4" stroke-linecap="round">
+  <path d="M42 66l-4 12M62 68l-4 12M82 66l-4 12M102 68l-4 12M122 66l-4 12"/>
+</g>
+<path d="M42 140c4-22 18-32 38-32s34 10 38 32z" fill="#7E93B5" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="106" r="24" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M56 102c2-17 22-23 36-15 7 3 11 9 12 15-6-5-14-6-22-6-10 0-19 1-26 6z" fill="#2F3A56" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<circle cx="71" cy="108" r="2.6" fill="#27324B"/>
+<circle cx="89" cy="108" r="2.6" fill="#27324B"/>
+<path d="M72 120q8-7 16 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">de</span><span class="dot">·</span><span class="syl stress">pres</span><span class="dot">·</span><span class="syl">sion</span></span></span></div>
+      <div class="p-ipa" lang="en">[dipréʃən]</div>
+      <ol class="p-meanings"><li>우울</li><li>불경기</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0054</span><span class="p-tag note">1음절</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈물이 줄줄 흐르며 우는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E9F2FF"/>
+<circle cx="80" cy="82" r="56" fill="#D3E4FB" opacity=".7"/>
+<ellipse cx="80" cy="143" rx="48" ry="7" fill="#9ADFFF" opacity=".8"/>
+<path d="M42 138c4-24 18-34 38-34s34 10 38 34z" fill="#7FC8F8" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="70" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 66c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#8A5A32" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M62 68q6 6 12 0M86 68q6 6 12 0" fill="none" stroke="#27324B" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M64 72c-2 26 0 44 2 56M96 72c2 26 0 44-2 56" fill="none" stroke="#62B6FF" stroke-width="7" stroke-linecap="round"/>
+<path d="M73 88c0 5 3 8 7 8s7-3 7-8c0-4-14-4-14 0z" fill="#7A2E2E" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M52 118c0 6 3 9 6 9s6-3 6-9c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">weep</span></span></span></div>
+      <div class="p-ipa" lang="en">[wi:p]</div>
+      <p class="p-meanings single">울다</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0055</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="귀를 막고 찡그린 얼굴 옆을 날아다니는 모기"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF4E5"/>
+<circle cx="80" cy="86" r="56" fill="#FFE3C4" opacity=".65"/>
+<path d="M46 140c4-24 18-34 34-34s30 10 34 34z" fill="#FFB36B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="76" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 70c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#8A5A32" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<g fill="none" stroke="#27324B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M61 76l9 6-9 6M99 76l-9 6 9 6"/>
+  <path d="M68 98l4-4 4 4 4-4 4 4 4-4 4 4"/>
+</g>
+<circle cx="44" cy="88" r="10" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="116" cy="88" r="10" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4"/>
+<g stroke="#27324B" stroke-width="2.6" stroke-linejoin="round">
+  <ellipse cx="126" cy="34" rx="7" ry="4" fill="#5B6B86" transform="rotate(-20 126 34)"/>
+  <path d="M129 30c6-6 13-4 15 2-4-2-8-2-12 0" fill="#FFFFFF" stroke-width="2"/>
+  <path d="M120 36l-8 4M122 38l-6 6" fill="none" stroke-width="2"/>
+</g>
+<path d="M102 22c8-8 18-4 18 4s-10 8-14 2" fill="none" stroke="#F0564A" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 4"/>
+<path d="M112 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">an</span><span class="dot">·</span><span class="syl stress">noy</span></span></span></div>
+      <div class="p-ipa" lang="en">[ənɔ́i]</div>
+      <p class="p-meanings single">짜증 나게 하다, 귀찮게 하다</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0056</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈을 감고 길게 한숨을 내쉬며 긴장이 풀린 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E8F8F1"/>
+<circle cx="80" cy="84" r="56" fill="#CDF0E2" opacity=".7"/>
+<path d="M38 140c4-24 18-34 38-34s34 10 38 34z" fill="#63D8B0" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="72" cy="76" r="29" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M43 72c3-20 26-28 43-18 8 4 12 9 13 18-8-6-16-7-26-7-11 0-21 1-30 7z" fill="#5B45C9" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M58 78q5 5 10 0M78 78q5 5 10 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M66 90q7 5 14 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="53" cy="86" r="4" fill="#FF9EBB" opacity=".7"/>
+<circle cx="91" cy="86" r="4" fill="#FF9EBB" opacity=".7"/>
+<path d="M92 92c8 2 12 0 20-2" fill="none" stroke="#62B6FF" stroke-width="4" stroke-linecap="round"/>
+<path d="M112 76c-8 0-12-5-11-11 1-7 8-10 14-8 2-8 12-11 18-5 7-2 15 2 14 10 6 0 10 4 9 8-1 4-6 6-11 6z" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M126 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFD166" stroke="#27324B" stroke-width="2"/>
+<path d="M24 36l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFFFFF" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">re</span><span class="dot">·</span><span class="syl stress">lieve</span></span></span></div>
+      <div class="p-ipa" lang="en">[rilí:v]</div>
+      <ol class="p-meanings"><li>완화하다, 줄이다</li><li>긴장을 풀게 하다</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0057</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈을 동그랗게 뜨고 입을 벌린 놀란 얼굴과 터지는 별"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF6DF"/>
+<g stroke="#FFC83D" stroke-width="4.6" stroke-linecap="round">
+  <path d="M80 10v10M24 40l8 8M136 40l-8 8M12 84h10M138 84h10"/>
+</g>
+<circle cx="80" cy="86" r="56" fill="#FFE9B0" opacity=".6"/>
+<path d="M44 140c4-24 18-34 36-34s32 10 36 34z" fill="#B7A6FF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="78" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 72c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#2F3A56" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="68" cy="76" r="9" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="92" cy="76" r="9" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="68" cy="76" r="3.4" fill="#27324B"/>
+<circle cx="92" cy="76" r="3.4" fill="#27324B"/>
+<ellipse cx="80" cy="96" rx="8" ry="10" fill="#C9586B" stroke="#27324B" stroke-width="3.4"/>
+<path d="M126 100l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M32 104l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFFFFF" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">a</span><span class="dot">·</span><span class="syl stress">maze</span></span></span></div>
+      <div class="p-ipa" lang="en">[əméiz]</div>
+      <p class="p-meanings single">놀라게 하다</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0058</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="부드러운 표정이 담긴 하트와 작은 하트들"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF0F5"/>
+<circle cx="80" cy="86" r="56" fill="#FFD6E7" opacity=".7"/>
+<path d="M80 134C42 107 38 72 58 62c10-5 19 0 22 8 3-8 12-13 22-8 20 10 16 45-22 72z" fill="#FF7A8A" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 86q6-5 12 0M86 86q6-5 12 0" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M72 99q8 6 16 0" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="56" cy="96" r="4.5" fill="#FFB3C7"/>
+<circle cx="104" cy="96" r="4.5" fill="#FFB3C7"/>
+<path d="M34 44c-7-8-2-16 5-13 3-5 10-4 12 2 7-2 10 8 2 13-6 4-13 3-19-2z" fill="#FF9BC2" stroke="#27324B" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M116 110c-5-6-1-12 4-10 2-4 8-3 9 1 5-1 7 6 1 10-4 3-10 2-14-1z" fill="#FFB3C7" stroke="#27324B" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M128 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">sen</span><span class="dot">·</span><span class="syl">ti</span><span class="dot">·</span><span class="syl">ment</span></span></span></div>
+      <div class="p-ipa" lang="en">[séntəmənt]</div>
+      <p class="p-meanings single">감정, 정서</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0059</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="초록 눈으로 반짝이는 금메달을 부러워하며 바라보는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EAF8EE"/>
+<circle cx="60" cy="86" r="46" fill="#CDF0D8" opacity=".7"/>
+<path d="M16 140c4-24 16-34 34-34s30 10 34 34z" fill="#8FD0FF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="56" cy="78" r="27" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M29 74c3-19 24-26 40-17 7 4 11 9 12 17-7-6-15-7-24-7-11 0-20 2-28 7z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<circle cx="48" cy="82" r="5" fill="#2BBF6B" stroke="#27324B" stroke-width="2.6"/>
+<circle cx="68" cy="82" r="5" fill="#2BBF6B" stroke="#27324B" stroke-width="2.6"/>
+<circle cx="50" cy="82" r="1.8" fill="#27324B"/>
+<circle cx="70" cy="82" r="1.8" fill="#27324B"/>
+<path d="M49 95q7-5 14 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M101 40l8 22M125 40l-8 22" stroke="#F0564A" stroke-width="5" stroke-linecap="round"/>
+<path d="M98 36h30" stroke="#F0564A" stroke-width="5" stroke-linecap="round"/>
+<circle cx="113" cy="94" r="24" fill="#FFD166" stroke="#27324B" stroke-width="4"/>
+<circle cx="113" cy="94" r="16" fill="none" stroke="#E9A51A" stroke-width="3"/>
+<path d="M113 82l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFFFFF" stroke="#27324B" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M134 58l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">en</span><span class="dot">·</span><span class="syl">vy</span></span></span></div>
+      <div class="p-ipa" lang="en">[énvi]</div>
+      <ol class="p-meanings"><li>부러워하다</li><li>부러움, 질투</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0060</span><span class="p-tag note">1음절</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="가지가 뻗어 나가는 신경세포"><rect x="3" y="3" width="154" height="154" rx="40" fill="#F1ECFF"/>
+<circle cx="80" cy="82" r="56" fill="#E0D8FF" opacity=".65"/>
+<g stroke="#27324B" stroke-width="5" stroke-linecap="round" fill="none">
+  <path d="M80 80L46 44M80 80l-6-44M80 80l34-36M80 80l44 4M80 80l30 38M80 80l-2 46M80 80L46 108M80 80L26 84"/>
+</g>
+<g stroke="#27324B" stroke-width="3.4" stroke-linecap="round" fill="none">
+  <path d="M46 44l-8-4M46 44l0-12M74 36l-6-10M114 44l6-8M124 84l10-2M110 118l8 8M78 126v10M46 108l-10 2M26 84l-10-4"/>
+</g>
+<circle cx="80" cy="80" r="21" fill="#B7A6FF" stroke="#27324B" stroke-width="4"/>
+<circle cx="80" cy="80" r="9" fill="#FFD166" stroke="#27324B" stroke-width="3"/>
+<path d="M128 28l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFD166" stroke="#27324B" stroke-width="2"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">nerve</span></span></span></div>
+      <div class="p-ipa" lang="en">[nə:rv]</div>
+      <ol class="p-meanings"><li>신경</li><li>용기</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0061</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="김이 펄펄 나고 화난 표정을 지은 빨간 주전자"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFECE8"/>
+<circle cx="84" cy="98" r="52" fill="#FFD3CB" opacity=".7"/>
+<path d="M62 56c4-22 36-22 40 0" fill="none" stroke="#27324B" stroke-width="5.4" stroke-linecap="round"/>
+<path d="M48 100L26 84l5-7 17 10z" fill="#FF7A6B" stroke="#27324B" stroke-width="3.8" stroke-linejoin="round"/>
+<path d="M50 138c-2-30 12-46 34-46s36 16 34 46z" fill="#FF7A6B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M62 94h44" stroke="#27324B" stroke-width="4" stroke-linecap="round"/>
+<path d="M72 94c0-12 16-12 16 0" fill="#FFD166" stroke="#27324B" stroke-width="3.4"/>
+<path d="M62 108l12 5M106 108l-12 5" stroke="#27324B" stroke-width="3.8" stroke-linecap="round"/>
+<circle cx="72" cy="117" r="2.8" fill="#27324B"/>
+<circle cx="96" cy="117" r="2.8" fill="#27324B"/>
+<path d="M70 128q14-9 28 0" fill="none" stroke="#27324B" stroke-width="3.6" stroke-linecap="round"/>
+<g stroke="#F0564A" stroke-width="3.6" stroke-linecap="round" fill="none">
+  <path d="M22 72c-6-8 4-12 0-20M14 62c-4-5 2-8 0-12M34 66c-5-6 3-10 0-16"/>
+</g>
+<path d="M132 36l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">tem</span><span class="dot">·</span><span class="syl">per</span></span></span></div>
+      <div class="p-ipa" lang="en">[témpər]</div>
+      <ol class="p-meanings"><li>성질, 기질</li><li>화, 짜증</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0062</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="팔짱을 끼고 찡그리며 화를 내는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF0EC"/>
+<circle cx="80" cy="84" r="56" fill="#FFDCD4" opacity=".65"/>
+<path d="M42 140c4-24 18-34 38-34s34 10 38 34z" fill="#E05C50" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<rect x="58" y="112" width="44" height="13" rx="6.5" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4" transform="rotate(9 80 118)"/>
+<rect x="58" y="112" width="44" height="13" rx="6.5" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4" transform="rotate(-9 80 118)"/>
+<circle cx="80" cy="72" r="29" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M51 68c3-20 26-28 43-18 7 3 12 9 13 17-8-6-16-7-26-7-11 0-22 2-30 8z" fill="#2F3A56" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M62 74l12 5M98 74l-12 5" stroke="#27324B" stroke-width="4" stroke-linecap="round"/>
+<circle cx="68" cy="83" r="2.8" fill="#27324B"/>
+<circle cx="92" cy="83" r="2.8" fill="#27324B"/>
+<path d="M70 96q10-9 20 0" fill="none" stroke="#27324B" stroke-width="3.6" stroke-linecap="round"/>
+<g stroke="#F0564A" stroke-width="3.4" stroke-linecap="round" fill="none">
+  <path d="M124 28q8 4 4 12M132 40q4 8 12 4M136 26q-4 8-12 4M120 40q8-4 4-12"/>
+</g></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">re</span><span class="dot">·</span><span class="syl stress">sent</span></span></span></div>
+      <div class="p-ipa" lang="en">[rizént]</div>
+      <p class="p-meanings single">화를 내다, 분개하다</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0063</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="땀을 흘리며 시계를 보며 필사적으로 달리는 사람"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EEF3FF"/>
+<circle cx="44" cy="44" r="21" fill="#FFFFFF" stroke="#27324B" stroke-width="4"/>
+<path d="M44 44V31M44 44l8 5" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M44 18v6M44 64v6M18 44h6M64 44h6" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<g stroke="#9AB4DA" stroke-width="4" stroke-linecap="round">
+  <path d="M14 96h22M8 112h28M18 128h18"/>
+</g>
+<path d="M70 116L52 134M86 116l14 20" fill="none" stroke="#27324B" stroke-width="9" stroke-linecap="round"/>
+<path d="M42 138h12M98 138h14" stroke="#27324B" stroke-width="9" stroke-linecap="round"/>
+<rect x="66" y="80" width="32" height="40" rx="14" fill="#63D8B0" stroke="#27324B" stroke-width="3.8" transform="rotate(-14 82 100)"/>
+<path d="M98 92l20-8M66 96L46 108" fill="none" stroke="#27324B" stroke-width="11" stroke-linecap="round"/>
+<path d="M98 92l20-8M66 96L46 108" fill="none" stroke="#FFE2C8" stroke-width="6" stroke-linecap="round"/>
+<circle cx="92" cy="58" r="20" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M72 54c3-14 19-20 31-12 6 4 9 9 9 15-6-5-12-6-20-6-8 0-14 1-20 3z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M82 56l8 3" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="91" cy="60" r="2.4" fill="#27324B"/>
+<ellipse cx="95" cy="68" rx="5" ry="4" fill="#7A2E2E" stroke="#27324B" stroke-width="2.6"/>
+<path d="M118 38c0 5 3 8 6 8s6-3 6-8c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M126 58c0 4 2 6 4 6s4-2 4-6c0-3-8-3-8 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.2"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">des</span><span class="dot">·</span><span class="syl">per</span><span class="dot">·</span><span class="syl">ate</span></span></span></div>
+      <div class="p-ipa" lang="en">[déspərit]</div>
+      <ol class="p-meanings"><li>자포자기한</li><li>필사적인</li></ol>
+    </div>
+  </div>
+</div>
+      <div class="p-memo">
+        <h3>복습 메모</h3>
+        <p>헷갈린 단어를 여기에 적어 두고, 다음 날 다시 들어 보세요.</p>
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+      </div>
+    </div>
+    <footer class="p-foot"><span>Word Master DAY 03 · 0051–0063</span><span><b>1</b> / 2</span></footer>
+  </section>
+  <section class="print-page page2">
+    <header class="p-head">
+      <div class="p-brand">
+        <div class="p-day"><small>DAY</small><b>03</b></div>
+        <div>
+          <h2 class="p-title">Thoughts &amp; Feelings <span style="font-size:10.5pt;color:#5A6B86;font-weight:700">계속</span></h2>
+          <div class="p-sub"><b>0064–0075</b> · 12 words · 2 / 2 쪽</div>
+        </div>
+      </div>
+      <div class="p-howto"><b>IDIOM</b> 은 한 덩어리로 말해요.<br><b>1음절</b> 표시는 짧게 한 번에 읽어요.</div>
+    </header>
+    <div class="p-grid">
+<div class="p-card" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0064</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="아파서 찡그린 이와 고통을 나타내는 번쩍 표시"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EAF3FF"/>
+<circle cx="80" cy="84" r="56" fill="#CFE4FA" opacity=".6"/>
+<path d="M52 38c12-8 44-8 56 0 8 8 7 26 3 40-4 15-4 28-14 28-8 0-8-14-18-14s-10 14-18 14c-10 0-10-13-14-28-4-14-5-32 5-40z" fill="#FFFFFF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M60 62q6-6 12 0M88 62q6-6 12 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="68" cy="71" r="2.6" fill="#27324B"/>
+<circle cx="92" cy="71" r="2.6" fill="#27324B"/>
+<path d="M70 84q10-8 20 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<g stroke="#F0564A" stroke-width="4" stroke-linecap="round">
+  <path d="M24 58l10 6M22 86l10-2M136 58l-10 6M138 86l-10-2M36 28l6 10M124 28l-6 10"/>
+</g>
+<circle cx="128" cy="34" r="13" fill="#FF7A6B" stroke="#27324B" stroke-width="3"/>
+<path d="M128 27v8M128 41v1.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">aw</span><span class="dot">·</span><span class="syl">ful</span></span></span></div>
+      <div class="p-ipa" lang="en">[ɔ́:fəl]</div>
+      <p class="p-meanings single">지독한, 아주 심한</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0065</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="비를 맞으며 웅크려 앉은 우울한 아이"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E8EDF5"/>
+<circle cx="80" cy="90" r="56" fill="#D3DBE8" opacity=".7"/>
+<path d="M56 40c-7 0-11-5-10-10 1-6 8-9 13-7 3-8 13-11 19-6 6-4 15-1 14 6 6 0 11 4 10 8 0 5-5 9-11 9z" fill="#A9B8D0" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<g stroke="#4A9AF0" stroke-width="3.8" stroke-linecap="round">
+  <path d="M40 54l-3 10M62 58l-3 10M104 56l-3 10M124 62l-3 10M48 82l-3 10M116 84l-3 10"/>
+</g>
+<ellipse cx="80" cy="142" rx="44" ry="6" fill="#9AB4DA" opacity=".7"/>
+<path d="M52 138c0-24 12-36 28-36s28 12 28 36z" fill="#9AB4DA" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="96" r="19" fill="#FFE2C8" stroke="#27324B" stroke-width="3.8"/>
+<path d="M61 92c3-13 19-18 30-11 6 3 9 8 9 13-6-4-13-5-20-5-7 0-13 1-19 3z" fill="#2F3A56" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M71 98l6 2M89 98l-6 2" stroke="#27324B" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M74 108q6-5 12 0" fill="none" stroke="#27324B" stroke-width="3" stroke-linecap="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">mis</span><span class="dot">·</span><span class="syl">er</span><span class="dot">·</span><span class="syl">a</span><span class="dot">·</span><span class="syl">ble</span></span></span></div>
+      <div class="p-ipa" lang="en">[mízərəbəl]</div>
+      <p class="p-meanings single">비참한, 불행한</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0066</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="얼굴이 새파랗게 질려 혀를 내밀고 역겨워하는 표정"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EEF7EC"/>
+<circle cx="80" cy="84" r="56" fill="#D3EDD0" opacity=".7"/>
+<path d="M42 140c4-24 18-34 38-34s34 10 38 34z" fill="#7CCB8E" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="72" r="30" fill="#C6E8B8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 68c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#4F7A3E" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M62 72l10 5-10 5M98 72l-10 5 10 5" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M68 96q6-5 12 0t12 0" fill="none" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<ellipse cx="84" cy="106" rx="6" ry="10" fill="#FF8FA3" stroke="#27324B" stroke-width="3.2"/>
+<g stroke="#8FBF7A" stroke-width="3.4" stroke-linecap="round" fill="none">
+  <path d="M24 62c6-6 0-12 6-18M12 78c6-6 0-12 6-18M130 66c6-6 0-12 6-18"/>
+</g>
+<path d="M34 28l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">dis</span><span class="dot">·</span><span class="syl stress">gust</span></span></span></div>
+      <div class="p-ipa" lang="en">[disgʌ́st]</div>
+      <ol class="p-meanings"><li>역겹게 하다</li><li>반감, 혐오</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0067</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="머리카락이 곤두서고 입을 크게 벌린 경악한 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF3E0"/>
+<g stroke="#FFB74D" stroke-width="5" stroke-linecap="round">
+  <path d="M80 12v10M22 38l10 10M138 38l-10 10M12 88h12M136 88h12M30 130l10-8M130 130l-10-8"/>
+</g>
+<circle cx="80" cy="86" r="56" fill="#FFE0B8" opacity=".5"/>
+<path d="M42 142c4-24 18-34 38-34s34 10 38 34z" fill="#7FC8F8" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="80" r="29" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M52 68l-8-16 15 7 1-18 12 13 8-16 8 16 12-13 1 18 15-7-8 16z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<circle cx="68" cy="80" r="10" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="92" cy="80" r="10" fill="#FFFFFF" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="68" cy="80" r="3.6" fill="#27324B"/>
+<circle cx="92" cy="80" r="3.6" fill="#27324B"/>
+<ellipse cx="80" cy="102" rx="11" ry="13" fill="#7A2E2E" stroke="#27324B" stroke-width="3.6"/>
+<path d="M120 104c0 6 3 10 6 10s6-4 6-10c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">a</span><span class="dot">·</span><span class="syl stress">stound</span></span></span></div>
+      <div class="p-ipa" lang="en">[əstáund]</div>
+      <p class="p-meanings single">몹시 놀라게 하다, 경악시키다</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0068</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="털이 곤두서고 등을 활처럼 세운 겁먹은 고양이"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF4EA"/>
+<circle cx="80" cy="90" r="56" fill="#FFE4CC" opacity=".6"/>
+<path d="M34 116c-14-4-20-18-14-30 5-9 17-9 20 0" fill="none" stroke="#27324B" stroke-width="11" stroke-linecap="round"/>
+<path d="M34 116c-14-4-20-18-14-30 5-9 17-9 20 0" fill="none" stroke="#F3B36B" stroke-width="5" stroke-linecap="round"/>
+<path d="M30 116c0-28 20-48 48-48s48 20 48 48z" fill="#F3B36B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M46 86l4-12 8 8M66 74l6-12 6 12M90 72l8-10 6 12" fill="#F3B36B" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="112" cy="84" r="22" fill="#F3B36B" stroke="#27324B" stroke-width="4"/>
+<path d="M96 68l-6-18 18 10zM128 68l8-18-19 9z" fill="#F3B36B" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<circle cx="104" cy="82" r="7" fill="#FFFFFF" stroke="#27324B" stroke-width="3"/>
+<circle cx="122" cy="82" r="7" fill="#FFFFFF" stroke="#27324B" stroke-width="3"/>
+<circle cx="105" cy="82" r="2.4" fill="#27324B"/>
+<circle cx="121" cy="82" r="2.4" fill="#27324B"/>
+<path d="M108 92h10M109 92l-2 4M118 92l2 4" stroke="#27324B" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M20 34l8 8M12 50h12M22 66l8-8" stroke="#F0564A" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M136 116c0 5 3 8 6 8s6-3 6-8c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">fright</span><span class="dot">·</span><span class="syl">en</span></span></span></div>
+      <div class="p-ipa" lang="en">[fráitən]</div>
+      <p class="p-meanings single">겁먹게 하다, 놀라게 하다</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0069</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="양손으로 뺨을 감싸고 비명을 지르는 공포에 질린 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFEFE8"/>
+<circle cx="80" cy="86" r="56" fill="#FFD6C8" opacity=".6"/>
+<path d="M44 140c4-24 18-34 36-34s32 10 36 34z" fill="#FF9E6B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="76" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 72c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#2F3A56" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="68" cy="74" r="8" fill="#FFFFFF" stroke="#27324B" stroke-width="3.2"/>
+<circle cx="92" cy="74" r="8" fill="#FFFFFF" stroke="#27324B" stroke-width="3.2"/>
+<circle cx="68" cy="74" r="2.8" fill="#27324B"/>
+<circle cx="92" cy="74" r="2.8" fill="#27324B"/>
+<ellipse cx="80" cy="96" rx="9" ry="12" fill="#7A2E2E" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="54" cy="92" r="12" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4"/>
+<circle cx="106" cy="92" r="12" fill="#FFE2C8" stroke="#27324B" stroke-width="3.4"/>
+<g stroke="#F0564A" stroke-width="3.4" stroke-linecap="round" fill="none">
+  <path d="M24 40l8 6M136 40l-8 6M16 70h10M134 70h10"/>
+</g>
+<path d="M126 108c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M28 108c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">pan</span><span class="dot">·</span><span class="syl">ic</span></span></span></div>
+      <div class="p-ipa" lang="en">[pǽnik]</div>
+      <ol class="p-meanings"><li>공황, 공포</li><li>공황에 빠지다, 공포에 질리다</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0070</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="작은 아이를 손가락질하며 크게 웃는 두 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#F3EEFF"/>
+<circle cx="80" cy="90" r="56" fill="#E2DAFF" opacity=".6"/>
+<path d="M54 142c2-14 11-22 26-22s24 8 26 22z" fill="#B8C4D9" stroke="#27324B" stroke-width="3.6" stroke-linejoin="round"/>
+<circle cx="80" cy="106" r="17" fill="#FFE2C8" stroke="#27324B" stroke-width="3.6"/>
+<path d="M65 102c2-11 15-15 24-9 5 3 8 7 8 11-5-4-10-5-16-5-6 0-11 1-16 3z" fill="#2F3A56" stroke="#27324B" stroke-width="3"/>
+<path d="M74 108q3 3 6 0M86 108q3 3 6 0" fill="none" stroke="#27324B" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M74 117q6-5 12 0" fill="none" stroke="#27324B" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="34" cy="60" r="22" fill="#FFD166" stroke="#27324B" stroke-width="3.8"/>
+<path d="M26 56q4-5 8 0M42 56q4-5 8 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M24 64q10 12 20 0z" fill="#C9586B" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M56 70l14 12M60 88l14 6" stroke="#27324B" stroke-width="5" stroke-linecap="round"/>
+<circle cx="126" cy="60" r="22" fill="#8FD0FF" stroke="#27324B" stroke-width="3.8"/>
+<path d="M118 56q4-5 8 0M134 56q4-5 8 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M116 64q10 12 20 0z" fill="#C9586B" stroke="#27324B" stroke-width="3" stroke-linejoin="round"/>
+<path d="M104 70l-14 12M100 88l-14 6" stroke="#27324B" stroke-width="5" stroke-linecap="round"/>
+<path d="M14 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD166" stroke="#27324B" stroke-width="2" stroke-linejoin="round"/>
+<path d="M144 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFFFFF" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">rid</span><span class="dot">·</span><span class="syl">i</span><span class="dot">·</span><span class="syl">cule</span></span></span></div>
+      <div class="p-ipa" lang="en">[rídikjù:l]</div>
+      <ol class="p-meanings"><li>비웃음, 조롱</li><li>비웃다, 조롱하다</li></ol>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFE5E1;--chip-ink:#C93C32">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0071</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="따뜻한 햇살 속에서 큰 하트를 꼭 안고 웃는 사람"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF4E4"/>
+<g stroke="#FFC83D" stroke-width="4.2" stroke-linecap="round">
+  <path d="M80 12v10M24 30l8 8M136 30l-8 8M12 62h10M138 62h10"/>
+</g>
+<circle cx="80" cy="84" r="56" fill="#FFE3C4" opacity=".55"/>
+<path d="M42 142c4-26 18-36 38-36s34 10 38 36z" fill="#FF9E6B" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="52" r="24" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M56 48c3-17 22-23 36-15 6 4 10 9 11 16-6-5-14-6-22-6-9 0-18 1-25 5z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M68 52q5-5 10 0M84 52q5-5 10 0" fill="none" stroke="#27324B" stroke-width="3" stroke-linecap="round"/>
+<path d="M73 62q7 5 14 0" fill="none" stroke="#27324B" stroke-width="3" stroke-linecap="round"/>
+<path d="M80 134c-24-16-30-32-22-42 5-7 15-6 22 2 7-8 17-9 22-2 8 10 2 26-22 42z" fill="#FF6B6B" stroke="#27324B" stroke-width="3.8" stroke-linejoin="round"/>
+<path d="M56 104c6 16 42 18 52 2" fill="none" stroke="#27324B" stroke-width="5" stroke-linecap="round"/>
+<circle cx="50" cy="108" r="7" fill="#FFE2C8" stroke="#27324B" stroke-width="3"/>
+<circle cx="114" cy="110" r="7" fill="#FFE2C8" stroke="#27324B" stroke-width="3"/>
+<path d="M126 98l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#FFD166" stroke="#27324B" stroke-width="2"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">warm</span><span class="dot">·</span><span class="syl">heart</span><span class="dot">·</span><span class="syl">ed</span></span></span></div>
+      <div class="p-ipa" lang="en">[wɔ́:rmhɑ́:rtid]</div>
+      <p class="p-meanings single">마음이 따뜻한, 친절한</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#E0F0FF;--chip-ink:#1E6AB3">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0072</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="얼굴이 빨개지고 시선을 내리며 부끄러워하는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF0F3"/>
+<circle cx="80" cy="84" r="56" fill="#FFD9E2" opacity=".65"/>
+<path d="M42 140c4-24 18-34 38-34s34 10 38 34z" fill="#B7A6FF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="72" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 68c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#8A5A32" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M62 76l9 4M98 76l-9 4" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="67" cy="84" r="2.6" fill="#27324B"/>
+<circle cx="93" cy="84" r="2.6" fill="#27324B"/>
+<path d="M73 94q7 4 14 0" fill="none" stroke="#27324B" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="56" cy="88" r="8" fill="#FF8FA3" opacity=".75"/>
+<circle cx="104" cy="88" r="8" fill="#FF8FA3" opacity=".75"/>
+<path d="M116 52c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M126 102c6-5 12-2 12 4M22 102c6-5 12-2 12 4" fill="none" stroke="#FF8FA3" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">a</span><span class="dot">·</span><span class="syl stress">shamed</span></span></span></div>
+      <div class="p-ipa" lang="en">[əʃéimd]</div>
+      <p class="p-meanings single">부끄러워하는, 수치스러워하는</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#DDF6EC;--chip-ink:#127A5A">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0073</span><span class="p-tag idiom">IDIOM</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="눈물을 양쪽으로 갑자기 터뜨리며 우는 얼굴"><rect x="3" y="3" width="154" height="154" rx="40" fill="#E8F4FF"/>
+<circle cx="80" cy="86" r="56" fill="#D3E7FB" opacity=".7"/>
+<g stroke="#62B6FF" stroke-width="6" stroke-linecap="round" fill="none">
+  <path d="M62 80C40 72 26 82 22 100M62 84C44 88 34 100 32 114"/>
+  <path d="M98 80c22-8 36 2 40 20M98 84c18 4 28 16 30 30"/>
+</g>
+<path d="M44 140c4-24 18-34 36-34s32 10 36 34z" fill="#8FD0FF" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="76" r="30" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 72c3-21 27-29 45-19 8 4 13 10 14 19-8-7-17-8-27-8-12 0-23 2-32 8z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M62 76l10 2M98 76l-10 2" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<ellipse cx="80" cy="94" rx="10" ry="12" fill="#7A2E2E" stroke="#27324B" stroke-width="3.4"/>
+<path d="M18 118c0 6 3 9 6 9s6-3 6-9c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M136 118c0 6 3 9 6 9s6-3 6-9c0-4-12-4-12 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M140 28l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD166" stroke="#27324B" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl stress">burst</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl stress">in</span><span class="dot">·</span><span class="syl">to</span></span></span></div>
+      <div class="p-ipa" lang="en">[bə́:rst íntuː]</div>
+      <p class="p-meanings single">갑자기 ~을 터뜨리다[내뿜다]</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#ECE8FF;--chip-ink:#5B45C9">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0074</span><span class="p-tag idiom">IDIOM</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="지루해서 눈을 반쯤 감고 하품하는 얼굴과 지루한 말풍선"><rect x="3" y="3" width="154" height="154" rx="40" fill="#EEF1F7"/>
+<circle cx="76" cy="96" r="52" fill="#D9E0EC" opacity=".7"/>
+<path d="M94 14h46c8 0 12 5 12 12v6c0 7-4 12-12 12h-16l-8 9v-9H94c-8 0-12-5-12-12v-6c0-7 4-12 12-12z" fill="#FFFFFF" stroke="#27324B" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="M96 28h44M96 38h30" stroke="#B9C4D6" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M42 142c4-24 17-34 36-34s32 10 36 34z" fill="#B8C4D9" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="78" cy="86" r="28" fill="#FFE2C8" stroke="#27324B" stroke-width="4"/>
+<path d="M50 82c3-19 25-27 42-18 7 4 11 9 12 17-8-6-16-7-25-7-11 0-21 1-29 8z" fill="#5B4CC4" stroke="#27324B" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M60 88h16M86 88h14" stroke="#27324B" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="68" cy="93" r="2.4" fill="#27324B"/>
+<circle cx="92" cy="93" r="2.4" fill="#27324B"/>
+<path d="M70 102h16" stroke="#27324B" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M20 76h10M14 92h14M22 108h8" stroke="#9AB4DA" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="120" cy="116" r="4" fill="#B9C4D6"/>
+<circle cx="132" cy="116" r="4" fill="#B9C4D6"/>
+<circle cx="144" cy="116" r="4" fill="#B9C4D6"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">be</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl stress">ti</span><span class="dot">·</span><span class="syl">red</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl">of</span></span></span></div>
+      <div class="p-ipa" lang="en">[biː táɪərd əv]</div>
+      <p class="p-meanings single">~에 싫증이 나다, 넌더리가 나다</p>
+    </div>
+  </div>
+</div>
+<div class="p-card" style="--chip:#FFF1CC;--chip-ink:#8A5A00">
+  <div class="p-card-head">
+    <div class="p-chips"><span class="p-num">0075</span><span class="p-tag idiom">IDIOM</span></div>
+    <span class="p-check" aria-hidden="true"></span>
+  </div>
+  <div class="p-card-main">
+    <div class="p-art"><svg class="art" viewBox="0 0 160 160" role="img" aria-label="무거운 돌덩이를 양손으로 받치고 이를 악물고 버티는 사람"><rect x="3" y="3" width="154" height="154" rx="40" fill="#FFF4E8"/>
+<circle cx="80" cy="100" r="52" fill="#FFE6CC" opacity=".6"/>
+<rect x="46" y="14" width="68" height="50" rx="16" fill="#9FB2CC" stroke="#27324B" stroke-width="4"/>
+<path d="M66 30v16M66 46l-5-5M66 46l5-5M94 30v16M94 46l-5-5M94 46l5-5" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 106L48 68M96 106l16-38" fill="none" stroke="#27324B" stroke-width="11" stroke-linecap="round"/>
+<path d="M64 106L48 68M96 106l16-38" fill="none" stroke="#FFE2C8" stroke-width="6" stroke-linecap="round"/>
+<path d="M56 142c0-24 11-36 24-36s24 12 24 36z" fill="#63D8B0" stroke="#27324B" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="80" cy="92" r="18" fill="#FFE2C8" stroke="#27324B" stroke-width="3.8"/>
+<path d="M62 88c3-12 18-17 28-10 5 3 8 7 8 12-5-4-12-5-18-5-6 0-12 1-18 3z" fill="#2F3A56" stroke="#27324B" stroke-width="3"/>
+<path d="M70 92l6 3M90 92l-6 3" stroke="#27324B" stroke-width="3" stroke-linecap="round"/>
+<path d="M73 102q7-4 14 0" fill="none" stroke="#27324B" stroke-width="3" stroke-linecap="round"/>
+<path d="M118 66c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/>
+<path d="M34 66c0 6 3 9 5 9s5-3 5-9c0-4-10-4-10 0z" fill="#62B6FF" stroke="#27324B" stroke-width="2.6"/></svg></div>
+    <div class="p-text">
+      <div class="p-word" lang="en"><span class="word-inner"><span class="wgroup"><span class="syl">put</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl stress">up</span></span> <span class="wgap"></span><span class="wgroup"><span class="syl">with</span></span></span></div>
+      <div class="p-ipa" lang="en">[pʊt ʌ́p wɪð]</div>
+      <p class="p-meanings single">~을 참다, 참고 견디다</p>
+    </div>
+  </div>
+</div>
+      <div class="p-done">
+        <div><div class="txt">DAY 03 완료! 25단어 마스터</div><div class="small">앱에서 카드를 탭해 발음을 듣고, 외운 단어는 하나씩 체크해 보세요.</div></div>
+        <div class="stamp">MASTER</div>
+      </div>
+    </div>
+    <footer class="p-foot"><span>Word Master DAY 03 · 0064–0075</span><span><b>2</b> / 2</span></footer>
+  </section>
+</div>
+
+<audio id="player" preload="auto"></audio>
+<script>
+(function () {
+  const WORDS = Array.from(document.querySelectorAll('.card')).map(c => ({
+    id: c.dataset.id,
+    card: c
+  }));
+  const audio = document.getElementById('player');
+  const playAllBtn = document.getElementById('playAll');
+  const examBtn = document.getElementById('examToggle');
+  const examHint = document.getElementById('examHint');
+  const wordBtn = document.getElementById('wordToggle');
+  const wordHint = document.getElementById('wordHint');
+  const progressFill = document.getElementById('progressFill');
+  const progressCount = document.getElementById('progressCount');
+  let currentId = null;
+  let playAll = false;
+  let playTimer = null;
+  let playToken = 0;
+  const labelOf = {};
+
+  // preload spoken word text for speechSynthesis fallback
+  document.querySelectorAll('.card').forEach(card => {
+    const w = card.querySelector('.word');
+    if (w) labelOf[card.dataset.id] = w.getAttribute('aria-label') || w.textContent.replace(/·/g, '');
+  });
+
+  function setPlaying(id) {
+    WORDS.forEach(({id: wid, card}) => card.classList.toggle('playing', wid === id));
+    currentId = id;
+  }
+  function stopAll(resetLabel = true) {
+    playAll = false;
+    playToken++;
+    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+    if (resetLabel) {
+      playAllBtn.classList.remove('on');
+      playAllBtn.setAttribute('aria-pressed', 'false');
+      playAllBtn.querySelector('.btn-label').textContent = '전체 듣기';
+    }
+  }
+  function speakFallback(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.88;
+      u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function playWord(id, opts = {}) {
+    const card = WORDS.find(x => x.id === id);
+    if (!card) return;
+    setPlaying(id);
+    const src = 'audio/' + id + '.mp3';
+    let fellBack = false;
+    const fallback = () => {
+      if (fellBack) return;
+      fellBack = true;
+      card.card.classList.remove('playing');
+      if (currentId === id) setPlaying(null);
+      speakFallback(labelOf[id] || '');
+      if (playAll) scheduleNext(id);
+    };
+    audio.onended = () => {
+      card.card.classList.remove('playing');
+      if (currentId === id) setPlaying(null);
+      if (playAll) scheduleNext(id);
+    };
+    audio.onerror = fallback;
+    try {
+      if (audio.getAttribute('src') !== src) audio.src = src;
+      else audio.currentTime = 0;
+      if (audio.getAttribute('src') !== src) audio.src = src;
+      audio.play().catch(() => fallback());
+    } catch (e) { fallback(); }
+  }
+  function scheduleNext(id) {
+    if (!playAll) return;
+    const idx = WORDS.findIndex(x => x.id === id);
+    const next = WORDS[idx + 1];
+    if (!next) {
+      stopAll();
+      setPlaying(null);
+      return;
+    }
+    const token = playToken;
+    playTimer = setTimeout(() => {
+      if (!playAll || token !== playToken) return;
+      next.card.scrollIntoView({behavior: 'smooth', block: 'center'});
+      playWord(next.id);
+    }, 380);
+  }
+  function togglePlayAll() {
+    if (playAll) {
+      stopAll();
+      try { audio.pause(); } catch (e) {}
+      window.speechSynthesis && window.speechSynthesis.cancel && window.speechSynthesis.cancel();
+      setPlaying(null);
+      return;
+    }
+    playAll = true;
+    const token = ++playToken;
+    playAllBtn.classList.add('on');
+    playAllBtn.setAttribute('aria-pressed', 'true');
+    playAllBtn.querySelector('.btn-label').textContent = '멈추기';
+    const first = WORDS.find(({card}) => !card.classList.contains('learned')) || WORDS[0];
+    if (token === playToken) {
+      first.card.scrollIntoView({behavior: 'smooth', block: 'center'});
+      playWord(first.id);
+    }
+  }
+  WORDS.forEach(({id, card}) => {
+    const playBtn = card.querySelector('.card-play');
+    playBtn.addEventListener('click', () => {
+      if (playAll) stopAll();
+      playWord(id);
+    });
+    const peek = card.querySelector('.peek-btn');
+    if (peek) peek.addEventListener('click', (e) => {
+      e.stopPropagation();
+      card.classList.remove('masked');
+    });
+    const peekWord = card.querySelector('.peek-word-btn');
+    if (peekWord) peekWord.addEventListener('click', (e) => {
+      e.stopPropagation();
+      card.classList.remove('word-masked');
+    });
+  });
+  playAllBtn.addEventListener('click', togglePlayAll);
+
+  // memorised checks, one localStorage key per word
+  const checks = Array.from(document.querySelectorAll('.check-btn'));
+  const total = WORDS.length;
+  function updateProgress() {
+    const done = checks.filter(b => b.getAttribute('aria-pressed') === 'true').length;
+    progressCount.textContent = done + ' / ' + total;
+    progressFill.style.width = (done / total * 100) + '%';
+  }
+  checks.forEach(btn => {
+    const id = btn.dataset.check;
+    const key = 'wm03_' + id;
+    const card = btn.closest('.card');
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch (e) {}
+    const on = saved === '1';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    card.classList.toggle('learned', on);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const next = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      card.classList.toggle('learned', next);
+      try {
+        if (next) localStorage.setItem(key, '1');
+        else localStorage.removeItem(key);
+      } catch (e) {}
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // exam mode: hide Korean meanings (view state, session only)
+  let exam = false;
+  try { exam = sessionStorage.getItem('wm03_exam') === '1'; } catch (e) {}
+  function applyExam() {
+    document.body.classList.toggle('exam', exam);
+    examBtn.setAttribute('aria-pressed', exam ? 'true' : 'false');
+    examHint.hidden = !exam;
+    WORDS.forEach(({card}) => {
+      if (exam) card.classList.add('masked');
+      else card.classList.remove('masked');
+    });
+  }
+  examBtn.addEventListener('click', () => {
+    exam = !exam;
+    try { sessionStorage.setItem('wm03_exam', exam ? '1' : '0'); } catch (e) {}
+    applyExam();
+  });
+  applyExam();
+
+  // word mode: hide English words (view state, session only)
+  let wordMask = false;
+  try { wordMask = sessionStorage.getItem('wm03_wordmask') === '1'; } catch (e) {}
+  function applyWordMask() {
+    document.body.classList.toggle('word-exam', wordMask);
+    wordBtn.setAttribute('aria-pressed', wordMask ? 'true' : 'false');
+    wordHint.hidden = !wordMask;
+    WORDS.forEach(({card}) => {
+      if (wordMask) card.classList.add('word-masked');
+      else card.classList.remove('word-masked');
+    });
+  }
+  wordBtn.addEventListener('click', () => {
+    wordMask = !wordMask;
+    try { sessionStorage.setItem('wm03_wordmask', wordMask ? '1' : '0'); } catch (e) {}
+    applyWordMask();
+  });
+  applyWordMask();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && playAll) togglePlayAll();
+  });
+})();
+</script>
+</body>
+</html>
