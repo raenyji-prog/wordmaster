@@ -172,6 +172,7 @@ h1,h2,h3{font-family:"Jua","Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR",sa
 .dc-emoji{font-size:54px; line-height:1;}
 .donecard h3{margin:8px 0 4px; font-size:26px; color:var(--ink);}
 .dc-stars{font-size:24px; letter-spacing:2px; line-height:1.4; word-break:break-all;}
+.dc-stars .s, .fin-stars .s{color:#F2B33C; text-shadow:0 1px 0 rgba(160,110,20,.28);}
 .donecard p{margin:4px 0 0; font-size:15.5px; font-weight:800; color:var(--ink2);}
 
 /* ---------- puzzle ---------- */
@@ -195,6 +196,7 @@ h1,h2,h3{font-family:"Jua","Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR",sa
 .slot.good{border-color:#4CB88B; background:#D6F4E5; color:#136449; box-shadow:0 3px 0 #3BA377;}
 .slot:disabled{cursor:default;}
 .tray{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:12px 0 0; padding:12px 8px; background:#FFF6DC; border-radius:20px; border:2px dashed #EBD39B; min-height:76px;}
+.tray-empty{font-size:14px; font-weight:800; color:#A0824B; text-align:center; line-height:1.5; margin:auto; padding:0 8px;}
 .tile{width:clamp(44px,12.4vw,54px); height:clamp(46px,12.8vw,56px); border-radius:14px; border:2.5px solid #E7C883; background:#FFFEF8; font-family:"Jua","Gowun Dodum",sans-serif; font-size:clamp(24px,6.8vw,30px); line-height:1; color:var(--ink); box-shadow:0 4px 0 #DDB95E; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent; transition:transform .08s, box-shadow .08s;}
 .tile:active{transform:translateY(3px); box-shadow:0 1px 0 #DDB95E;}
 .tile.used{visibility:hidden;}
@@ -310,7 +312,7 @@ h1,h2,h3{font-family:"Jua","Gowun Dodum","Apple SD Gothic Neo","Noto Sans KR",sa
     <div class="fin-emoji" aria-hidden="true">🎉</div>
     <h2 id="finaleTitle">다혜야, 완벽 정복!</h2>
     <p>오답 8단어를 퀴즈 별 9개 · 퍼즐 별 8개로<br>모두 내 것으로 만들었어! 💛</p>
-    <div class="fin-stars" aria-hidden="true">⭐ ⭐ ⭐</div>
+    <div class="fin-stars" aria-hidden="true"><span class="s">★</span> <span class="s">★</span> <span class="s">★</span></div>
     <button class="cta" id="finRestart" type="button">처음부터 다시 하기</button>
     <button class="ghostbtn" id="finClose" type="button">닫고 더 구경하기</button>
   </div>
@@ -390,6 +392,11 @@ const TINTS = ['#FFF1BF','#FFE3D6','#E0F3FF','#E3F6E8','#FFE1EC','#ECE6FF','#FFF
 const $  = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function starSpans(n){
+  let s = '';
+  for(let i = 0; i < n; i++) s += '<span class="s">★</span>';
+  return s;
+}
 function shuffle(a){
   const arr = a.slice();
   for(let i = arr.length - 1; i > 0; i--){
@@ -541,7 +548,7 @@ function quizDoneHTML(){
   return '<div class="donecard">' +
     '<div class="dc-emoji" aria-hidden="true">🎉</div>' +
     '<h3>콕콕 클릭 퀴즈 완성!</h3>' +
-    '<div class="dc-stars" aria-hidden="true">' + '⭐'.repeat(QUIZ.length) + '</div>' +
+    '<div class="dc-stars" aria-hidden="true">' + starSpans(QUIZ.length) + '</div>' +
     '<p>9문제를 모두 맞혔어! 별 9개 획득 🌟</p>' +
     '<button class="cta" id="toPuzzle" type="button">🧩 글자 톡톡 퍼즐도 해 볼까? →</button>' +
     '<button class="ghostbtn" id="quizAgain" type="button">🔄 퀴즈 다시 풀기</button>' +
@@ -693,7 +700,7 @@ function puzzleDoneHTML(){
   return '<div class="donecard">' +
     '<div class="dc-emoji" aria-hidden="true">🧩</div>' +
     '<h3>글자 톡톡 퍼즐 완성!</h3>' +
-    '<div class="dc-stars" aria-hidden="true">' + '⭐'.repeat(WORDS.length) + '</div>' +
+    '<div class="dc-stars" aria-hidden="true">' + starSpans(WORDS.length) + '</div>' +
     '<p>8단어를 손가락으로 톡톡 다 만들었어! 별 8개 획득 🌟</p>' +
     buttons +
   '</div>';
@@ -731,10 +738,13 @@ function renderPuzzle(){
     slotsHTML += '<button class="' + cls + '" type="button" data-slot="' + i + '" aria-label="' + (i + 1) + '번째 칸 ' + (filled ? esc(pz.letters[tid]) : '비었음') + '"' + (pz.locked ? ' disabled' : '') + '>' + (filled ? esc(pz.letters[tid]) : '') + '</button>';
     if(pz.spaceAfter > 0 && i === pz.spaceAfter - 1) slotsHTML += '<span class="sp" aria-hidden="true"></span>';
   }
-  const trayHTML = pz.tileOrder.map(function(id){
+  let trayHTML = pz.tileOrder.map(function(id){
     const used = pz.slots.indexOf(id) !== -1;
     return '<button class="tile' + (used ? ' used' : '') + '" type="button" data-tile="' + id + '" aria-label="글자 ' + esc(pz.letters[id]) + '"' + ((used || pz.locked) ? ' disabled' : '') + '>' + esc(pz.letters[id]) + '</button>';
   }).join('');
+  const allUsed = pz.slots.every(function(s){ return s !== null; });
+  if(allUsed && !pz.locked) trayHTML = '<div class="tray-empty">타일을 다 썼어! 빨간 글자 칸을 누르면 다시 빼올 수 있어 💛</div>';
+  const trayBlock = pz.locked ? '' : '<div class="tray" id="tray" aria-label="글자 타일">' + trayHTML + '</div>';
 
   let feed = pz.feed;
   let feedType = pz.feedType || 'info';
@@ -765,7 +775,7 @@ function renderPuzzle(){
       '<div class="pz-mean">' + esc(w.meaning) + '</div>' +
       mineLine +
       '<div class="slots" id="slots" aria-label="글자 칸">' + slotsHTML + '</div>' +
-      '<div class="tray" id="tray" aria-label="글자 타일">' + trayHTML + '</div>' +
+      trayBlock +
       '<div class="pcontrols">' +
         '<button class="pbtn" type="button" data-act="undo"' + (pz.locked ? ' disabled' : '') + '>↩ 지우기</button>' +
         '<button class="pbtn" type="button" data-act="reset"' + (pz.locked ? ' disabled' : '') + '>🔄 다시하기</button>' +

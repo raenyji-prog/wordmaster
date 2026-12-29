@@ -4,12 +4,14 @@ Word Master 단어장 (중등 고난도) — 정적 웹 버전.
 
 - 다혜의 하루: https://raenyji-prog.github.io/wordmaster/dahye-day/
 - DAY 02 · Describing People (0026–0050): https://raenyji-prog.github.io/wordmaster/day02/
+- DAY 02 오답 8단어 클릭 학습지 (12/29 시험): https://raenyji-prog.github.io/wordmaster/day02-review/
 
 ## 구성
 
 - `dahye-day/index.html` — 다혜의 하루 (오늘 루틴, 뉴스·모닝콜, 단어장 12단어, 쌍둥이 문제, 10분 영어 + **태블릿 가로 대시보드**: 큰 시계·날씨, 주간 6일 챌린지→용돈 3,000원, 이번 주 일정, D-Day 보드, 원터치 미니 우체통). 진행 상황은 `localStorage`에 저장하며 Firebase Realtime Database로 다혜·엄마 기기끼리 실시간 동기화
 - `dahye-day/audio/0026.mp3`~`0037.mp3` — 단어 발음 오디오
 - `day02/index.html` — 단어 카드 앱 (외부 의존성 없음, SVG 일러스트와 MP3 포함)
+- `day02-review/index.html` — DAY 02 오답 8단어(0029·0033·0034·0035·0036·0039·0042·0050) 클릭 학습지: 오답 한눈에 · 콕콕 클릭 퀴즈 9문제 · 글자 톡톡 퍼즐 8단어. 발음은 `../day02/audio/*.mp3` 재사용
 - `day02/audio/00xx.mp3` — 단어별 발음 오디오
 - 루트 `index.html` — 목록 안내 페이지
 
